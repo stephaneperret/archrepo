@@ -56,7 +56,7 @@ The AI skill included is able to produce 2 model of diagrams : a high level view
 
 ### Architecture landscape
 
-![](doc/landscape.svg "Architecture Landscape")
+![](landscape.svg "Architecture Landscape")
 
 ### Module with internal architecture 
 
@@ -65,7 +65,7 @@ Module _linker_ in _Assets_ system with internal services & flows.
 - see external dependencies with other system/module
 - identify flows and which services are involved with module interfaces
 
-![](doc/module-linker.svg "Module architecture")
+![](module-linker.svg "Module architecture")
 
 ## ArchDSL output data structure
 

@@ -26,6 +26,10 @@ Key points that makes **architecture-as-code** highly valuable:
 
 Give it a try !
 
+![](doc/landscape.svg "Architecture Landscape")
+
+![](doc/module-linker.svg "Module architecture")
+
 ## Resources
 
 All descriptive knowledge in **doc** folder: 
