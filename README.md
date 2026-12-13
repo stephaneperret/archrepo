@@ -1,12 +1,30 @@
 # Architecture Repository
 
-AI tools for managing SaaS **architecture-as-code** : MCP Server capabilities and SKILL for diagrams automation. 
+AI tools for managing SaaS **architecture-as-code** : MCP Server to bring new architecture capabilities and Claude SKILL for diagrams automation. 
 
-Key points that makes it valuable for teams collaboration:
-- Having a common identifier, name and description for things
+## Usage 
+
+Install **ArchDSL MCP server** to have your AI agent understand the architecture language
+
+> you can host an architecture in a git repository and refine it
+
+Install **ArchDSL diagrams skill** to produce diagrams and share them using the viewer webapp 
+
+> you can ask to generate diagrams and provide a viewer webapp
+
+Then your AI agent can help you work out a clean architecture that should be easy to share for collaboration within teams. 
+- Keep the baseline architecture in a main branch and explore feature increments to prepare development. 
+- Once all is done, commit this target architecture as the new baseline. 
+
+## Why
+
+Key points that makes **architecture-as-code** highly valuable:
 - Team ownership and up-to-date documentation with versioning
+- Having common identifier, name and description for things
 - Quickly assessing the truth about dependencies at a fine grain level
-- Explore and share architecture options, refine architecture in an Agile way
+- Explore and share architecture options to refine it with an Agile mindset
+
+Give it a try !
 
 ## Resources
 
@@ -25,20 +43,6 @@ All descriptive knowledge in **doc** folder:
 - arch : a baseline and target architecture derived from test example
 - diagrams : folder hosting generated SVG diagrams using **archdsl-diagrams** skill
 - webapp : ArchDSL viewer for generated SVG diagrams
-
-## Usage 
-
-Install **ArchDSL MCP server** to have your AI agent understand the architecture language
-
-> you can host an architecture in a git repository and refine it
-
-Install **ArchDSL diagrams skill** to produce diagrams and share them using the viewer webapp 
-
-> you can ask to generate diagrams and provide a viewer webapp
-
-Then your AI agent can help you work out a clean architecture that should be easy to share for collaboration within teams. 
-- Keep the baseline architecture in a main branch and explore feature increments to prepare development. 
-- Once all is done, commit this target architecture as the new baseline. 
 
 ### Note
 
