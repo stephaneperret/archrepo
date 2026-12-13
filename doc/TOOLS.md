@@ -7,13 +7,11 @@ Interfaces name follows a strict schema composed of entities identifiers:
     <kind>:<module>/<interface>
 
 **kind** is in { 'ui', 'api', 'msg' }
-**system** is PascalCase
-**module** is kebab-case
-**interface** is a camelCase doted list
+**module** and **interface** are identifiers
 
-Module id is unique among all landscape modules but interface id is scoped to a module. Thus several modules may expose the same interface. For example a **position** message may be emitted by any module such as trucks and trailers. 
+Module identifier is unique among all landscape modules but interface identifier is scoped to a module. Thus, several modules may expose the same interface. For example a **position** message may be emitted by any module such as trucks and trailers. 
 
-Modules may move to different systems to accommodate a reorganization. Thus, its interfaces name do not change.  
+Modules can move to different systems to accommodate a reorganization. Thus, its interfaces name do not change.  
 
 Examples:
 - msg:trucks/position
@@ -22,7 +20,7 @@ Examples:
 - ui:linker/manage
 - msg:linker/geolocEvent.enter
     
-For convenience modules are named with the system it belongs (ex: Assets.linker) to while actors(ex: Dispatcher) are just named with their identifier. 
+For convenience modules are named with the system identifier it belongs to (ex: Assets.linker) while actors (ex: Dispatcher) are just named with their identifier. 
 
 ## Validate architecture definition
 

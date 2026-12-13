@@ -44,7 +44,7 @@ A client only gives the landscape entry file; no project folder is configured in
   `../` is allowed.
 - The server can read and write wherever its user account can: there is no sandbox directory.
 
-`ARCHDSL_HOME` only locates the tool code (`archdsl.py`, `dsl2c4.py`); it defaults to the repository's `src` folder.
+`ARCHDSL_HOME` only locates the tool code (`archdsl.py`, `dslcheck.py`, ...); it defaults to the repository's `src` folder.
 
 ## Tools
 

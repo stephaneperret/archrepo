@@ -1,0 +1,23 @@
+# Ignore node_modules and dependency directories
+node_modules/
+vendor/
+.angular/cache/
+
+# Ignore python caches
+__pycache__/
+.pytest_cache/
+
+# Ignore build artifacts
+dist/
+build/
+*.log
+
+# Ignore system-generated files
+.DS_Store
+Thumbs.db
+
+# Ignore tool environments
+.env
+.venv/
+.idea/
+
