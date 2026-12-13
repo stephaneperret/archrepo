@@ -1,0 +1,13 @@
+architecture:
+  services:
+    - service:
+        name: WebApp
+        kind: PROCESS
+        description: Web Service for places
+    - service:
+        name: Storage
+        kind: STORAGE
+        description: Bucket for place definition
+  flows:
+    - flow: geoloc/places -> WebApp | deliver places metadata
+    - flow: WebApp -> Storage | store places definition

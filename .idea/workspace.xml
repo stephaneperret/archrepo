@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="83d9e5ba-2623-421b-a9a6-f0cee387c86a" name="Changes" comment="update readme">
+      <change beforePath="$PROJECT_DIR$/.idea/archrepo.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/archrepo.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.2793072643416665" />
+      <entry key="MS500" value="2.256115729535304" />
+      <entry key="S2" value="2.7733147162353546" />
+      <entry key="S5" value="2.9054891908912586" />
+      <entry key="S10" value="2.968501185438144" />
+      <entry key="S30" value="3.779916553767179" />
+      <entry key="S60" value="5.824987816091587" />
+      <entry key="M2" value="11.465831312832236" />
+      <entry key="M5" value="33.21611561657266" />
+      <entry key="M10" value="63.781854781691266" />
+      <entry key="M15" value="86.57532135584884" />
+      <entry key="M30" value="129.7382464286595" />
+      <entry key="H1" value="173.1954295001346" />
+      <entry key="H2" value="209.8477516998919" />
+      <entry key="H4" value="242.15246259317877" />
+      <entry key="D1" value="712.6185236730279" />
+      <entry key="W1" value="1341.2580653138405" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="4.9778469317491456E-104" />
+      <entry key="S5" value="4.773276751263118E-42" />
+      <entry key="S10" value="2.184782998666712E-21" />
+      <entry key="S30" value="1.2975858546657936E-7" />
+      <entry key="S60" value="3.602201902539327E-4" />
+      <entry key="M2" value="0.01897946759669333" />
+      <entry key="M5" value="0.2047923348585924" />
+      <entry key="M10" value="0.45274261874482913" />
+      <entry key="M15" value="0.5928893663229383" />
+      <entry key="M30" value="0.8264997660457181" />
+      <entry key="H1" value="1.1185993114728332" />
+      <entry key="H2" value="1.4284903730440555" />
+      <entry key="H4" value="1.6877041291522996" />
+      <entry key="D1" value="6.496299010932172" />
+      <entry key="W1" value="14.63234206572856" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.213944535526591" />
+      <entry key="MS500" value="2.1112302312425784" />
+      <entry key="S2" value="2.707232237113885" />
+      <entry key="S5" value="2.875606777004913" />
+      <entry key="S10" value="2.9528383060338035" />
+      <entry key="S30" value="3.773029772631675" />
+      <entry key="S60" value="5.8201946379047635" />
+      <entry key="M2" value="11.479821543283947" />
+      <entry key="M5" value="33.41398875598723" />
+      <entry key="M10" value="64.22713497479873" />
+      <entry key="M15" value="87.16059216717541" />
+      <entry key="M30" value="130.55764158063863" />
+      <entry key="H1" value="174.3086079665805" />
+      <entry key="H2" value="211.2727568191908" />
+      <entry key="H4" value="243.8381432227165" />
+      <entry key="D1" value="719.1139835694673" />
+      <entry key="W1" value="1355.8901779275136" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 6
+}</component>
+  <component name="ProjectId" id="3N0FrtI5EbbM74IB2BLtGptCVS0" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/stef/Documents/dev/archrepo/doc",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "com.intellij.aiagentextensions.skills.settings",
+    "ts.external.directory.path": "/Users/stef/Documents/dev/archrepo/claude/webapp/node_modules/typescript/lib",
+    "ultimate.editor.notification.dismissed.AngularFreeTierEditorNotificationProvider": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/doc" />
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/claude" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src" />
+      <recent name="$PROJECT_DIR$/test/systems" />
+      <recent name="$PROJECT_DIR$/test/actors" />
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/claude/arch" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-bd0420dd69d0-f23a76ab2c22-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.8311.194" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="83d9e5ba-2623-421b-a9a6-f0cee387c86a" name="Changes" comment="" />
+      <created>1796376279356</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796376279356</updated>
+    </task>
+    <task id="LOCAL-00001" summary="Refine tools and add all AI materials : diagram skill and mcp server">
+      <option name="closed" value="true" />
+      <created>1797159654446</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1797159654446</updated>
+    </task>
+    <task id="LOCAL-00002" summary="update readme">
+      <option name="closed" value="true" />
+      <created>1797164145423</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1797164145423</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="UnknownFeatures">
+    <option featureType="com.intellij.fileTypeFactory" implementationName="*.cfg" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Refine tools and add all AI materials : diagram skill and mcp server" />
+    <MESSAGE value="update readme" />
+    <option name="LAST_COMMIT_MESSAGE" value="update readme" />
+  </component>
+</project>

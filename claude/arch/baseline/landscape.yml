@@ -1,0 +1,12 @@
+# DSL landscape
+# import single systems
+landscape:
+  title: Test
+  actors:
+    - import: Dispatcher
+    - import: Organization
+  systems:
+    - import: Connectivity
+    - import: Assets
+    - import: LiveMap
+    - import: Trips

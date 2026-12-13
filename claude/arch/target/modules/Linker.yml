@@ -1,0 +1,35 @@
+architecture:
+  services:
+    - service:
+        name: WebApp
+        kind: PROCESS
+        description: Web Service for assets
+    - service:
+        name: Storage
+        kind: STORAGE
+        description: Bucket for linking metadata
+    - service:
+        name: LinkerQueue
+        kind: QUEUE
+        description: Async receiver for asset positions
+    - service:
+        name: LinkerHandler
+        kind: PROCESS
+        description: Link handler for assets position
+  flows:
+    # web flow
+    - flow: linker/list -> WebApp | assets list
+    - flow: linker/manage -> WebApp | assets management
+    - flow: WebApp -> Storage | store metadata
+
+    # sync flow
+    - flow: LinkerHandler -> Storage | sync metadata
+    - flow: LinkerHandler -> geoloc/places | sync places
+
+    # position data and notify flow
+    - flow: trailers/position -> LinkerQueue
+    - flow: trucks/position -> LinkerQueue
+    - flow: LinkerQueue -> LinkerHandler | normalized assets position
+    - flow: LinkerHandler -> linker/position | emit position event
+    - flow: LinkerHandler -> linker/geolocEvent.enter | emit enter event
+    - flow: LinkerHandler -> linker/geolocEvent.leave | emit leave event
