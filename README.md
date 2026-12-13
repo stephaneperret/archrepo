@@ -20,7 +20,7 @@ All descriptive knowledge in **doc** folder:
 **test** : an architecture example for testing
 
 **claude** : AI materials 
-- skills : ArchDSL diagrams skill 
+- skills : ArchDSL related skills 
 - mcp : ArchDSL MCP server exposing tools
 - arch : a baseline and target architecture derived from test example
 - diagrams : folder hosting generated SVG diagrams using **archdsl-diagrams** skill
