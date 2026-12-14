@@ -1,6 +1,7 @@
 :root { color-scheme: light dark; --bg:#fafaf8; --fg:#2c2c2a; --muted:#5f5e5a; --line:#d3d1c7; --accent:#0f6e56; }
 @media (prefers-color-scheme: dark) { :root { --bg:#1f1e1d; --fg:#f1efe8; --muted:#b4b2a9; --line:#444441; --accent:#5dcaa5; } }
 * { box-sizing: border-box; }
+app-root { display:flex; flex-direction:column; min-height:100vh; }
 body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
 header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 32px; padding:12px 24px; border-bottom:1px solid var(--line); }
 header h1 { margin:0; font-size:1.25rem; }
@@ -8,7 +9,19 @@ nav { display:flex; flex-wrap:wrap; gap:6px; }
 nav a { padding:4px 12px; border-radius:16px; border:1px solid var(--line); color:var(--fg); text-decoration:none; font-size:.9rem; }
 nav a:hover { border-color:var(--accent); }
 nav a.active { background:var(--accent); border-color:var(--accent); color:var(--bg); }
-main { max-width:960px; margin:0 auto; padding:16px 24px 40px; }
+main { flex:1; min-width:0; max-width:960px; margin:0 auto; padding:16px 24px 40px; }
+.layout { display:flex; align-items:stretch; flex:1; }
+app-interfaces { display:flex; flex:none; }
+.interfaces { width:260px; padding:12px 12px 24px; border-right:1px solid var(--line); font-size:.85rem; }
+.interfaces .inner { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; }
+.interfaces.collapsed { width:auto; padding-right:8px; }
+.interfaces .toggle { display:flex; align-items:center; gap:6px; width:100%; padding:4px 8px; background:none; border:1px solid var(--line); border-radius:6px; color:var(--fg); font:inherit; cursor:pointer; }
+.interfaces .toggle:hover { border-color:var(--accent); }
+.interfaces.collapsed .label { display:none; }
+.interfaces h3 { margin:16px 0 4px; font-size:.8rem; letter-spacing:.05em; color:var(--muted); }
+.interfaces ul { margin:0; padding:0; list-style:none; }
+.interfaces li a { display:flex; justify-content:space-between; gap:8px; padding:2px 6px; border-radius:4px; color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
+.interfaces li a:hover { background:var(--line); color:var(--accent); }
 .toolbar { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; margin-bottom:12px; }
 .toolbar h2 { margin:0; font-size:1.1rem; }
 .toolbar .back { color:var(--accent); text-decoration:none; font-weight:500; }
@@ -18,3 +31,4 @@ main { max-width:960px; margin:0 auto; padding:16px 24px 40px; }
 .diagram svg { display:block; width:100%; max-width:900px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:8px; }
 .diagram .nav { cursor:pointer; }
 .diagram rect.nav:hover, .diagram g.nav:hover > rect, .diagram rect.nav:focus { stroke-width:2.5; outline:none; }
+.interfaces .uses { flex:none; color:var(--muted); font-size:.75rem; }

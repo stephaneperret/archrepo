@@ -5,6 +5,8 @@ system:
     - module:
         name: tracer
         kind: APP
+        team: mars
+        description: Register connected assets activity and provide a trace on a map.
         provides:
           - ui: activity
         uses:

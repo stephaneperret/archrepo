@@ -10,10 +10,10 @@ import { Landscape, NO_CACHE } from './landscape';
   template: `
     <div class="toolbar">
       @if (name()) {
-        <a class="back" routerLink="/">← Summary</a>
+        <a class="back" routerLink="/">← Landscape</a>
         <h2>Module {{ name() }}</h2>
       } @else {
-        <h2>{{ title ? 'Architecture: ' + title + ' - summary diagram' : 'Summary diagram' }}</h2>
+        <h2>{{ title ? 'Architecture: ' + title + ' - landscape diagram' : 'Landscape diagram' }}</h2>
         <span class="hint">Click a module to display its diagram.</span>
       }
     </div>
@@ -24,7 +24,7 @@ import { Landscape, NO_CACHE } from './landscape';
   `,
 })
 export class DiagramComponent {
-  /** Module name (route parameter); absent for the summary. */
+  /** Module name (route parameter); absent for the landscape. */
   readonly name = input<string>();
 
   private readonly http = inject(HttpClient);
@@ -32,7 +32,7 @@ export class DiagramComponent {
   private readonly router = inject(Router);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   protected readonly error = signal('');
-  /** Landscape title (landscape.yml), shown with the summary diagram. */
+  /** Landscape title (landscape.yml), shown with the landscape diagram. */
   protected readonly title = this.landscape.title;
 
   constructor() {

@@ -5,6 +5,8 @@ system:
     - module:
         name: trailers
         kind: INGESTION
+        team: pluton
+        description: backend for connected trailers
         provides:
           - msg: position
           - api: install
@@ -12,5 +14,7 @@ system:
     - module:
         name: trucks
         kind: INGESTION
+        team: pluton
+        description: backend for connected trucks
         provides:
           - msg: position

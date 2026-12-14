@@ -1,7 +1,7 @@
 # ArchDSL Viewer
 
 Angular (TypeScript) application that displays the SVG diagrams from the `diagrams/` folder:
-the summary diagram, then one diagram per module.
+the landscape diagram, then one diagram per module.
 
 ## Usage
 
@@ -21,15 +21,18 @@ Two optional environment variables:
 
 ```bash
 ARCHDSL_DIAGRAMS=/path/to/diagrams        # default: ../diagrams
-ARCHDSL_LANDSCAPE=/path/to/landscape.yml  # title source, default: ../arch/target/landscape.yml
+ARCHDSL_LANDSCAPE=/path/to/landscape.yml  # title and interfaces source, default: ../arch/landscape.yml
 ```
 
 ## Navigation
 
-- The summary diagram is shown on startup, headed "Architecture: <title> - summary diagram".
-- Clicking a module (in the summary, or on an external module in a module diagram), or using the
+- The **Interfaces** panel on the left lists the provided interfaces by category (UI, then API, then MSG) as
+  `module/interface`; clicking one opens its module's diagram. The « / » button folds and unfolds the panel
+  (the choice is kept between page loads). The list comes from `diagrams/interfaces.json` (output of the archdsl `list_interfaces` tool, with the consumer count) when present, otherwise it reads the landscape file (`ARCHDSL_LANDSCAPE`, default `../arch/landscape.yml`); without it the panel is hidden.
+- The landscape diagram is shown on startup, headed "Architecture: <title> - landscape diagram".
+- Clicking a module (in the landscape, or on an external module in a module diagram), or using the
   pills in the header, displays that module's diagram.
-- "← Summary" or the "Summary" pill goes back to the overview.
+- "← Landscape" or the "Landscape" pill goes back to the overview.
 - Routes (hash-based, compatible with any static server): `#/` and `#/module/<name>`.
 
 ## Adding a module

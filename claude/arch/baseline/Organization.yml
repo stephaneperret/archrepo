@@ -1,9 +1,0 @@
-actor:
-  name: Organization
-  kind: MACHINE
-  uses:
-    - api: trailers/install
-    - api: trailers/park
-    - api: linker/list
-    - msg: linker/geolocEvent.enter
-    - msg: linker/geolocEvent.leave

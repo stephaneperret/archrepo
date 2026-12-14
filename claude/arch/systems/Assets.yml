@@ -5,6 +5,8 @@ system:
     - module:
         name: linker
         kind: CORE
+        team: jupiter
+        description: Manage connected asset events and provide realtime geofencing on registered area
         architecture: modules/Linker
         provides:
           - msg: position
@@ -19,6 +21,8 @@ system:
     - module:
         name: geoloc
         kind: CORE
+        team: jupiter
+        description: host places as registered area
         architecture: modules/Geoloc
         provides:
           - api: places
