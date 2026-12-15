@@ -26,13 +26,13 @@ PLACEHOLDER_DESCRIPTION = 'placeholder for module architecture'
 SUPPORTED_ACTORS = ['PERSON', 'MACHINE']
 
 # all supported modules kind
-SUPPORTED_MODULES = ['INGESTION', 'CORE', 'APP', 'DATA', 'EXTERNAL']
+SUPPORTED_MODULES = ['INGESTION', 'CORE', 'APP', 'EXTERNAL']
 
 # all module kind supporting internal architecture
 SUPPORTED_ARCHITECTURE = ['INGESTION', 'CORE', 'APP']
 
 # all supported services kind in module internal architecture
-SUPPORTED_SERVICES = [PLACEHOLDER_KIND, 'PROCESS', 'STORAGE', 'CACHE', 'QUEUE', 'BROKER']
+SUPPORTED_SERVICES = [PLACEHOLDER_KIND, 'PROCESS', 'STORAGE', 'QUEUE']
 
 
 class ArchException(Exception):

@@ -32,3 +32,6 @@ app-interfaces { display:flex; flex:none; }
 .diagram .nav { cursor:pointer; }
 .diagram rect.nav:hover, .diagram g.nav:hover > rect, .diagram rect.nav:focus { stroke-width:2.5; outline:none; }
 .interfaces .uses { flex:none; color:var(--muted); font-size:.75rem; }
+
+.interfaces h3 { display:flex; align-items:center; gap:6px; }
+.interfaces .ico { flex:none; fill:none; stroke:var(--muted); stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; }
