@@ -26,7 +26,7 @@ PLACEHOLDER_DESCRIPTION = 'placeholder for module architecture'
 SUPPORTED_ACTORS = ['PERSON', 'MACHINE']
 
 # all supported modules kind
-SUPPORTED_MODULES = ['INGESTION', 'CORE', 'APP', 'EXTERNAL']
+SUPPORTED_MODULES = ['INGESTION', 'CORE', 'APP', 'DATA']
 
 # all module kind supporting internal architecture
 SUPPORTED_ARCHITECTURE = ['INGESTION', 'CORE', 'APP']
