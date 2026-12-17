@@ -70,8 +70,6 @@ def test_read_tools(root):
     impact = ok(root, "module_impact", landscape=f"arch/{L}", module="geoloc")
     assert {d["from"] for d in impact["dependencies"]} >= {"linker", "tracker", "actor:Dispatcher"}
     assert ok(root, "diff_landscapes", baseline=f"baseline/{L}", target=f"arch/{L}") == {}
-    assert ok(root, "export_c4", landscape=f"arch/{L}").startswith("workspace")
-    assert "workspace" in ok(root, "export_c4", landscape=f"arch/{L}", module="linker")
 
 
 def test_errors(root):

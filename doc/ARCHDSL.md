@@ -25,9 +25,9 @@ Interfaces are of 3 kind:
 > System/Module -> _interface_ <- System/Module
 
 Internal architecture of a module is optional and is described as a set of services interconnected by flows: 
-- inband from exposed module interfaces (handle an API call)
+- inbound from exposed module interfaces (handle an API call)
 - local in between services
-- outband to exposed module interfaces (emit a MSG)
+- outbound to exposed module interfaces (emit a MSG)
 
 Services are of 3 kind: 
 - PROCESS : computation service 
@@ -84,16 +84,15 @@ Module _linker_ in _Assets_ system with internal services & flows.
                 description : string|None,
                 interfaces=dict( name ->
                     type : string,
-                    direct=[ dict(system, module, interface) ],
                     index=[ dict(actor) | dict(system, module) ]
                 ),
                 deps=[ dict(system, module, interface) ],
                 services=dict( name ->
                     kind : string,
                     description : string|None
-                    inband=[ dict(system, module, interface, type, description : string|None) ],
+                    inbound=[ dict(system, module, interface, type, description : string|None) ],
                     local=[ dict(service, description : string|None) ],
-                    outband=[ dict(system, module, interface, type, description : string|None) ]
+                    outbound=[ dict(system, module, interface, type, description : string|None) ]
                 )
             )
         )

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-# Folder holding archdsl.py and dsl2c4.py: <repository>/src unless overridden.
+# Folder holding archdsl.py: <repository>/src unless overridden.
 ARCHDSL_HOME = Path(os.environ.get("ARCHDSL_HOME") or Path(__file__).resolve().parents[2] / "src").resolve()
 
 sys.path.insert(0, str(ARCHDSL_HOME))
@@ -191,8 +191,7 @@ def describe(path, name=None):
         "kind": data["kind"],
         "team": data["team"],
         "description": data["description"],
-        "provides": [{"interface": f"{d['type']}:{module}/{i}", "consumers": consumers_of(model, module, i),
-                      "direct_calls": d["direct"]}
+        "provides": [{"interface": f"{d['type']}:{module}/{i}", "consumers": consumers_of(model, module, i)}
                      for i, d in data["interfaces"].items()],
         "uses": data["deps"],
         "services": {n: s for n, s in data["services"].items() if s["kind"] != archdsl.PLACEHOLDER_KIND},
@@ -239,15 +238,11 @@ def _facts(arch, internals):
                 facts["services"].add(f"{module}/{service} ({sd['kind']})")
                 for flow in sd["local"]:
                     facts["flows"].add(f"{module}: {service} -> {flow['service']} | {flow['description']}")
-                for key in ("inband", "outband"):
+                for key in ("inbound", "outbound"):
                     for ref in sd[key]:
                         ends = [f"{ref['module']}/{ref['interface']}", service]
-                        source, target = ends if key == "inband" else ends[::-1]
+                        source, target = ends if key == "inbound" else ends[::-1]
                         facts["flows"].add(f"{module}: {source} -> {target} | {ref['description']}")
-            for interface, idata in data["interfaces"].items():
-                for ref in idata["direct"]:
-                    facts["flows"].add(f"{module}: {module}/{interface} -> {ref['module']}/{ref['interface']}"
-                                       f" | {ref['description']}")
     return facts
 
 

@@ -56,7 +56,6 @@ A client only gives the landscape entry file; no project folder is configured in
 | `interface_dependencies` | providers and consumers of an interface |
 | `module_impact` | transitive consumers or providers of a module |
 | `diff_landscapes` | `+/-` differences, optionally including services and flows |
-| `export_c4` | Structurizr DSL (runs `dsl2c4.py`) |
 | `create_landscape` | new empty landscape |
 | `apply_changes` | atomic batch of editions, with `dry_run` |
 

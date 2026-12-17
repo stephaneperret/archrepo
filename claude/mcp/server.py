@@ -2,8 +2,6 @@
 """MCP server (stdio) exposing the ArchDSL tools."""
 
 import functools
-import subprocess
-import sys
 from typing import Any, Literal, Optional
 
 from mcp.server import MCPServer
@@ -84,22 +82,6 @@ def diff_landscapes(baseline: str, target: str, include_internals: bool = False)
     """Differences (+/- lines) between two landscapes: actors, modules, interfaces, references,
     and optionally services and flows. An empty result means no difference."""
     return q.diff(baseline, target, include_internals)
-
-
-@tool(READ)
-def export_c4(landscape: str, module: Optional[str] = None, manual_layout: bool = False) -> str:
-    """Export to a C4 / Structurizr DSL workspace, optionally limited to the view of one module."""
-    model = q.load(landscape).get_model()
-    command = [sys.executable, str(q.ARCHDSL_HOME / "dsl2c4.py"), str(q.resolve(landscape))]
-    if module:
-        command.append(f"--module={q.find_module(model, module)[1]}")
-    if manual_layout:
-        command.append("--layout")
-    # stdin must not be inherited: it carries the MCP protocol.
-    result = subprocess.run(command, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
-    if result.returncode != 0:
-        raise q.ArchError(f"dsl2c4 failed: {result.stderr.strip()}")
-    return result.stdout
 
 
 @tool(WRITE)

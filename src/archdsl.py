@@ -295,19 +295,19 @@ class ArchLandscape:
                                 api = d.get('api')
                                 self.__check_identifier(API, api)
                                 # register api
-                                module_data.get('interfaces')[api] = dict(type=API, direct=[], index=[], ref='')
+                                module_data.get('interfaces')[api] = dict(type=API, index=[], ref='')
                                 self.__interface[module + '/' + api] = API
                             if 'msg' in d.keys():
                                 msg = d.get('msg')
                                 self.__check_identifier(MSG, msg)
                                 # register msg
-                                module_data.get('interfaces')[msg] = dict(type=MSG, direct=[], index=[], ref='')
+                                module_data.get('interfaces')[msg] = dict(type=MSG, index=[], ref='')
                                 self.__interface[module + '/' + msg] = MSG
                             if 'ui' in d.keys():
                                 ui = d.get('ui')
                                 self.__check_identifier(UI, ui)
                                 # register ui
-                                module_data.get('interfaces')[ui] = dict(type=UI, direct=[], index=[], ref='')
+                                module_data.get('interfaces')[ui] = dict(type=UI, index=[], ref='')
                                 self.__interface[module + '/' + ui] = UI
                 # import and add architecture
                 if 'architecture' in yaml_module.keys():
@@ -343,9 +343,9 @@ class ArchLandscape:
         system_data = self.__db.get('systems')[self.__index[module]]
         module_data = system_data.get('modules')[module]
         service_data = dict(kind=PLACEHOLDER_KIND,
-                            inband=[],
+                            inbound=[],
                             local=[],
-                            outband=[],
+                            outbound=[],
                             description=PLACEHOLDER_DESCRIPTION)
         module_data.get('services')[PLACEHOLDER_NAME] = service_data
         self.__placeholders.append(module)
@@ -377,9 +377,9 @@ class ArchLandscape:
                     if service in module_data.get('services').keys():
                         self.__raise_error('service already defined: ' + service)
                     service_data = dict(kind=kind,
-                                        inband=[],
+                                        inbound=[],
                                         local=[],
-                                        outband=[],
+                                        outbound=[],
                                         description=description)
                     module_data.get('services')[service] = service_data
         # add flows
@@ -422,7 +422,7 @@ class ArchLandscape:
                 # wrong local service will be raised as bad reference
                 self.__check_reference(start)
                 self.__check_reference(end)
-                self.__deps.append({'interface': start, 'in': module, 'to': end, 'info': info})
+                self.__raise_error('direct reference from interfaces : ' + start + ', ' + end)
 
     def __add_actor(self, yaml_act, prefix):
         self.__check_keys(yaml_act.keys(), ['name', 'kind'], ['uses'])
@@ -511,29 +511,6 @@ class ArchLandscape:
                 self.__check_reference_is_correct(rtype, rmod, rint)
                 rsys = self.__index[rmod]
                 actor_data.get('deps').append(dict(type=rtype, system=rsys, module=rmod, interface=rint))
-            if 'interface' in d.keys():
-                self.__context_function = 'module/flows'
-                self.__context_module = module = d.get('in')
-                self.__context_system = system = self.__index[module]
-                system_data = self.__db.get('systems')[system]
-                module_data = system_data.get('modules')[module]
-                interface = d.get('interface')
-                ltype = self.__check_interface_exists(interface)
-                lmod, lint = self.__check_reference(interface)
-                to = d.get('to')
-                rtype = self.__check_interface_exists(to)
-                rmod, rint = self.__check_reference(to)
-                rsys = self.__index[rmod]
-                description = d.get('info')
-                if rmod == lmod == module:
-                    self.__raise_error('direct reference from interfaces: ' + lint + ', ' + rint)
-                if lmod != module or ltype != UI:
-                    self.__raise_error('direct reference only possible from local UI interface: ' + interface)
-                if rmod == module:
-                    self.__raise_error('direct reference only possible to remote interface: ' + to)
-                interface_data = module_data.get('interfaces')[lint]
-                interface_data.get('direct').append(
-                    dict(type=rtype, system=rsys, module=rmod, interface=rint, description=description))
             if 'service' in d.keys():
                 self.__context_function = 'module/flows'
                 self.__context_module = module = d.get('in')
@@ -555,11 +532,11 @@ class ArchLandscape:
                     rsys = self.__index[rmod]
                     # print(module, 'IN', rsys, rmod, rint, rtype)
                     if rtype != MSG and rmod != module:
-                        self.__raise_error('inband reference to ' + rtype + ' not provided by module: ' + service)
+                        self.__raise_error('inbound reference to ' + rtype + ' not provided by module: ' + service)
                     if rtype == MSG and rmod == module:
-                        self.__raise_error('inband reference to ' + rtype + ' provided by module: ' + service)
+                        self.__raise_error('inbound reference to ' + rtype + ' provided by module: ' + service)
                     service_data = module_data.get('services')[to]
-                    service_data.get('inband').append(
+                    service_data.get('inbound').append(
                         dict(type=rtype, system=rsys, module=rmod, interface=rint, description=description))
                 if link == 'OUT':
                     rtype = self.__check_interface_exists(to)
@@ -567,11 +544,11 @@ class ArchLandscape:
                     rsys = self.__index[rmod]
                     # print(module, 'OUT', rsys, rmod, rint, rtype)
                     if rtype != MSG and rmod == module:
-                        self.__raise_error('outband reference to ' + rtype + ' provided by module: ' + to)
+                        self.__raise_error('outbound reference to ' + rtype + ' provided by module: ' + to)
                     if rtype == MSG and rmod != module:
-                        self.__raise_error('outband reference to ' + rtype + ' not provided by module: ' + to)
+                        self.__raise_error('outbound reference to ' + rtype + ' not provided by module: ' + to)
                     service_data = module_data.get('services')[service]
-                    service_data.get('outband').append(
+                    service_data.get('outbound').append(
                         dict(type=rtype, system=rsys, module=rmod, interface=rint, description=description))
 
     def __manage_placeholders(self):
@@ -588,24 +565,24 @@ class ArchLandscape:
                 rint = d.get('interface')
                 ref = dict(type=rtype, system=rsys, module=rmod, interface=rint, description='')
                 if rtype == MSG:
-                    service_data.get('inband').append(ref)
+                    service_data.get('inbound').append(ref)
                 else:
-                    service_data.get('outband').append(ref)
+                    service_data.get('outbound').append(ref)
             interfaces = module_data.get('interfaces')
             for interface in interfaces.keys():
                 interface_data = interfaces[interface]
                 interface_type = interface_data.get('type')
                 ref = dict(type=interface_type, system=system, module=module, interface=interface, description='')
                 if interface_type == MSG:
-                    service_data.get('outband').append(ref)
+                    service_data.get('outbound').append(ref)
                 else:
-                    service_data.get('inband').append(ref)
+                    service_data.get('inbound').append(ref)
 
     def __check_consistency(self):
-        # make sure all inband/outband interfaces used by services
+        # make sure all inbound/outbound interfaces used by services
         # are properly defined in module dependencies
-        # - inband for MSG (receive from other module)
-        # - outband for API and UI (call to other module)
+        # - inbound for MSG (receive from other module)
+        # - outbound for API and UI (call to other module)
         self.__context_actor = None
         systems = self.__db.get('systems')
         for system in systems.keys():
@@ -621,11 +598,11 @@ class ArchLandscape:
                     self.__context_service = service
                     service_data = services[service]
                     self.__context_function = 'module/architecture'
-                    inband = service_data.get('inband')
-                    outband = service_data.get('outband')
-                    self.__check_dependencies(API, outband, deps)
-                    self.__check_dependencies(UI, outband, deps)
-                    self.__check_dependencies(MSG, inband, deps)
+                    inbound = service_data.get('inbound')
+                    outbound = service_data.get('outbound')
+                    self.__check_dependencies(API, outbound, deps)
+                    self.__check_dependencies(UI, outbound, deps)
+                    self.__check_dependencies(MSG, inbound, deps)
         return self.__db
 
     def __check_dependencies(self, type_filter, in_out, deps):
