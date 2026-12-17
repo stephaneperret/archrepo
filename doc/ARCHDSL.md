@@ -17,6 +17,14 @@ System provides an abstraction for grouping modules.
 
 Modules depict functional containers with a description owned by a team and offering interfaces for interaction. 
 
+Modules are of 4 kind: 
+- INGESTION : interfacing function from external systems such as IoT devices or workflows 
+- CORE : main domain function not directly serving actors but other modules
+- APP :  function delivering value to actors  
+- DATA : specific function delivering data from a lake or warehouse
+
+A team and a description fields might be attached to a module. 
+
 Interfaces are of 3 kind:
 - UI : an interactive user interface that can be manipulated by a person
 - API : a synchronous API endpoint that can be call by a machine
@@ -34,7 +42,7 @@ Services are of 3 kind:
 - STORAGE : persistent storage service (database, file system, ...) 
 - QUEUE : persistent messaging service (queue, broker, ...)
 
-A description might be attached to each service and flow step.
+A description field might be attached to each service and flow step.
 
 > System/Module = { Services/Flows } <-> interfaces
 
