@@ -46,25 +46,25 @@ ArchDSL library performs validation of a landscape description and build a pytho
 - **dsllist.py** tool provides a list of all available interfaces 
 - **dsldep.py** tool computes dependencies on a given interface : providers and consumers
 - **dsldiff.py** tool help detect difference from two architecture definition : baseline and target
-- **dsl2c4.py** tool produces a C4/Structurizr (https://structurizr.com) diagram representation of an architecture landscape
-
-NB: dsl2c4.py might be replaced by **archdsl-diagrams.skill** to leverage AI diagram generation capability. It has been kept for bridging with *Structurizr* initiative.
 
 ## Architecture Diagrams
 
-The AI skill included is able to produce 2 model of diagrams : a high level view of the architecture landscape and specific module views.
+The AI skill included is able to produce 2 model of diagrams.
 
 ### Architecture landscape
 
+This diagram offers a high level view of the architecture landscape as a starting point.
+
+Example: test architecture landscape with 4 systems and 2 actors.
 ![](landscape.svg "Architecture Landscape")
 
 ### Module with internal architecture 
 
-Module _linker_ in _Assets_ system with internal services & flows.
-
+This diagram offers a detail view of a module.
 - see external dependencies with other system/module
 - identify flows and which services are involved with module interfaces
 
+Example: test architecture module _linker_ in _Assets_ system with internal services & flows.
 ![](module-linker.svg "Module architecture")
 
 ## ArchDSL output data structure
@@ -101,7 +101,7 @@ Module _linker_ in _Assets_ system with internal services & flows.
 
 Entry point is the **landscape.yml** file. It is the only file name a tool needs: nothing is configured from the project layout.
 
-**prefix** information provides path information on Actor and System imported file from this entry file.
+**prefix** information provides relative path information on Actor and System imported file. This might be useful for additional navigation/grouping/filtering tools capabilities.
 
 ### File paths
 
