@@ -1,0 +1,48 @@
+# Draft: paths, schemas and payloads are proposals to review.
+asyncapi: 2.6.0
+info:
+  title: Global messages
+  version: 0.1.0
+  description: Messages sharing the same id in several modules.
+channels: {}
+components:
+  messages:
+    position:
+      name: position
+      title: Asset position
+      contentType: application/json
+      payload:
+        type: object
+        required:
+        - assetId
+        - assetType
+        - position
+        - recordedAt
+        properties:
+          assetId:
+            type: string
+          assetType:
+            type: string
+            enum:
+            - trailer
+            - truck
+          position:
+            $ref: '#/components/schemas/Position'
+          recordedAt:
+            type: string
+            format: date-time
+  schemas:
+    Position:
+      type: object
+      required:
+      - latitude
+      - longitude
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180

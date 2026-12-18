@@ -13,6 +13,46 @@ export interface InterfaceInfo {
   consumers?: number;
 }
 
+/** Schema of an OpenAPI body or parameter (references already resolved). */
+export interface OpenApiSchema {
+  type?: string;
+  format?: string;
+  description?: string;
+  enum?: unknown[];
+  required?: string[];
+  properties?: Record<string, OpenApiSchema>;
+  items?: OpenApiSchema;
+  circular?: string;
+}
+
+export interface OperationContent {
+  mediaType: string;
+  schema?: OpenApiSchema;
+}
+
+/** An operation described in modules/<module>/openapi.yml (`api` interface) or asyncapi.yml (`msg` interface). */
+export interface Operation {
+  module: string;
+  kind: 'api' | 'msg';
+  /** Interface identifier: the operationId of an api, the message id of a msg. */
+  interface: string;
+  operationId: string;
+  /** msg: AsyncAPI action, channel and message. */
+  action?: string;
+  channel?: string;
+  message?: { name?: string; title?: string; contentType?: string; payload?: OpenApiSchema; headers?: OpenApiSchema };
+  method: string;
+  path: string;
+  server: string;
+  summary?: string;
+  description?: string;
+  tags: string[];
+  security: string[];
+  parameters?: { name: string; in: string; required?: boolean; description?: string; schema?: OpenApiSchema }[];
+  requestBody?: { required: boolean; contents: OperationContent[] };
+  responses?: { status: string; description?: string; contents: OperationContent[] }[];
+}
+
 interface LandscapeInfo {
   title?: string;
   summary?: string;
@@ -33,6 +73,8 @@ export class Landscape {
   modules: readonly string[] = [];
   /** Interfaces provided by the modules (empty when the landscape file is unknown). */
   interfaces: readonly InterfaceInfo[] = [];
+  /** REST operations by `module/operationId` (diagrams/openapi.json). */
+  operations: Readonly<Record<string, Operation>> = {};
 
   async load(): Promise<void> {
     try {
@@ -46,6 +88,14 @@ export class Landscape {
     } catch {
       this.modules = [];
       this.interfaces = [];
+    }
+    try {
+      const api = await firstValueFrom(
+        this.http.get<{ operations?: Record<string, Operation> }>('diagrams/openapi.json', { headers: NO_CACHE }),
+      );
+      this.operations = api.operations ?? {};
+    } catch {
+      this.operations = {};
     }
   }
 

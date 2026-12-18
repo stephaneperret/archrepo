@@ -12,6 +12,10 @@ Install **ArchDSL diagrams skill** to produce diagrams and share them using the 
 
 > you can ask to generate diagrams and provide a viewer webapp
 
+Install **ArchDSL OpenAPI skill** to link interfaces details and explore them using the viewer webapp 
+
+> you can ask to generate OpenAPI/AsyncAPI specs for modules interfaces and maintain them consistent with the architecture evolution
+
 Then your AI agent can help you work out a clean architecture that should be easy to share for collaboration within teams. 
 - Keep the baseline architecture in a main branch and explore feature increments to prepare development. 
 - Once all is done, commit this target architecture as the new baseline. 
@@ -30,6 +34,8 @@ Give it a try !
 
 ![](doc/module-linker.svg "Module architecture")
 
+![](doc/snapshot-openapi.png "API interface details")
+
 ## Resources
 
 All descriptive knowledge in **doc** folder: 
@@ -45,8 +51,8 @@ All descriptive knowledge in **doc** folder:
 - skills : ArchDSL related skills 
 - mcp : ArchDSL MCP server exposing tools
 - arch : a target architecture derived from test example (baseline)
-- diagrams : host generated diagrams using **archdsl-diagrams** skill
-- webapp : ArchDSL viewer for generated SVG diagrams
+- diagrams : generated diagrams 
+- webapp : ArchDSL viewer for interactive diagrams
 
 ### Note
 

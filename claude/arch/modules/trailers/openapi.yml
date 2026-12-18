@@ -1,0 +1,101 @@
+# Draft: paths, schemas and payloads are proposals to review.
+openapi: 3.0.3
+info:
+  title: trailers API
+  version: 0.1.0
+security:
+- bearerAuth: []
+paths:
+  /trailers:
+    post:
+      operationId: install
+      summary: Install a connected trailer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrailerInstallation'
+      responses:
+        '201':
+          description: Trailer installed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trailer'
+        '400':
+          description: Invalid request
+        '401':
+          description: Missing or invalid token
+        '409':
+          description: Conflict with the current state
+  /trailers/{trailerId}/parking:
+    post:
+      operationId: park
+      summary: Declare a trailer as parked
+      parameters:
+      - name: trailerId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Trailer parked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parking'
+        '400':
+          description: Invalid request
+        '401':
+          description: Missing or invalid token
+        '404':
+          description: Not found
+        '409':
+          description: Conflict with the current state
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    TrailerInstallation:
+      type: object
+      required:
+      - serialNumber
+      - deviceId
+      properties:
+        serialNumber:
+          type: string
+        deviceId:
+          type: string
+          description: Embedded telematics unit
+    Trailer:
+      type: object
+      required:
+      - trailerId
+      - serialNumber
+      - deviceId
+      - installedAt
+      properties:
+        trailerId:
+          type: string
+        serialNumber:
+          type: string
+        deviceId:
+          type: string
+        installedAt:
+          type: string
+          format: date-time
+    Parking:
+      type: object
+      required:
+      - trailerId
+      - parkedAt
+      properties:
+        trailerId:
+          type: string
+        parkedAt:
+          type: string
+          format: date-time

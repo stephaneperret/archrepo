@@ -1,0 +1,15 @@
+# Draft: paths, schemas and payloads are proposals to review.
+asyncapi: 2.6.0
+info:
+  title: trailers messages
+  version: 0.1.0
+channels:
+  module/trailers/position:
+    publish:
+      operationId: trailers.position.send
+      message:
+        $ref: '#/components/messages/position'
+components:
+  messages:
+    position:
+      $ref: ../asyncapi-global.yml#/components/messages/position

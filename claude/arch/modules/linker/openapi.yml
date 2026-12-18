@@ -1,0 +1,72 @@
+# Draft: paths, schemas and payloads are proposals to review.
+openapi: 3.0.3
+info:
+  title: linker API
+  version: 0.1.0
+security:
+- bearerAuth: []
+paths:
+  /assets:
+    get:
+      operationId: list
+      summary: List linked assets
+      parameters:
+      - name: assetType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - trailer
+          - truck
+      responses:
+        '200':
+          description: Assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Asset'
+        '400':
+          description: Invalid request
+        '401':
+          description: Missing or invalid token
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Asset:
+      type: object
+      required:
+      - assetId
+      - assetType
+      properties:
+        assetId:
+          type: string
+        assetType:
+          type: string
+          enum:
+          - trailer
+          - truck
+        lastPosition:
+          $ref: '#/components/schemas/Position'
+        lastSeenAt:
+          type: string
+          format: date-time
+    Position:
+      type: object
+      required:
+      - latitude
+      - longitude
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180

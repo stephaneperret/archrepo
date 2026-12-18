@@ -1,0 +1,15 @@
+# Draft: paths, schemas and payloads are proposals to review.
+asyncapi: 2.6.0
+info:
+  title: tracer messages
+  version: 0.1.0
+channels:
+  module/linker/position:
+    subscribe:
+      operationId: linker.position.receive
+      message:
+        $ref: '#/components/messages/position'
+components:
+  messages:
+    position:
+      $ref: ../asyncapi-global.yml#/components/messages/position

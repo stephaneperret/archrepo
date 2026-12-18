@@ -1,0 +1,60 @@
+# Draft: paths, schemas and payloads are proposals to review.
+openapi: 3.0.3
+info:
+  title: geoloc API
+  version: 0.1.0
+security:
+- bearerAuth: []
+paths:
+  /places:
+    get:
+      operationId: places
+      summary: List registered places
+      responses:
+        '200':
+          description: Places
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+        '401':
+          description: Missing or invalid token
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Place:
+      type: object
+      required:
+      - placeId
+      - name
+      - area
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        area:
+          type: array
+          description: Polygon delimiting the place
+          minItems: 3
+          items:
+            $ref: '#/components/schemas/Position'
+    Position:
+      type: object
+      required:
+      - latitude
+      - longitude
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180

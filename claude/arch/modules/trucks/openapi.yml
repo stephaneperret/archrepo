@@ -1,0 +1,65 @@
+# Draft: paths, schemas and payloads are proposals to review.
+openapi: 3.0.3
+info:
+  title: trucks API
+  version: 0.1.0
+security:
+- bearerAuth: []
+paths:
+  /trucks:
+    post:
+      operationId: install
+      summary: Install a connected truck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TruckInstallation'
+      responses:
+        '201':
+          description: Truck installed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Truck'
+        '400':
+          description: Invalid request
+        '401':
+          description: Missing or invalid token
+        '409':
+          description: Conflict with the current state
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    TruckInstallation:
+      type: object
+      required:
+      - serialNumber
+      - deviceId
+      properties:
+        serialNumber:
+          type: string
+        deviceId:
+          type: string
+          description: Embedded telematics unit
+    Truck:
+      type: object
+      required:
+      - truckId
+      - serialNumber
+      - deviceId
+      - installedAt
+      properties:
+        truckId:
+          type: string
+        serialNumber:
+          type: string
+        deviceId:
+          type: string
+        installedAt:
+          type: string
+          format: date-time

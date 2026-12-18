@@ -2,7 +2,8 @@ import { Component, ElementRef, effect, inject, input, signal, viewChild } from 
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { Landscape, NO_CACHE } from './landscape';
+import { Landscape, NO_CACHE, Operation } from './landscape';
+import { OperationViewer } from './operation-dialog';
 
 @Component({
   selector: 'app-diagram',
@@ -30,6 +31,7 @@ export class DiagramComponent {
   private readonly http = inject(HttpClient);
   private readonly landscape = inject(Landscape);
   private readonly router = inject(Router);
+  private readonly viewer = inject(OperationViewer);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   protected readonly error = signal('');
   /** Landscape title (landscape.yml), shown with the landscape diagram. */
@@ -58,6 +60,7 @@ export class DiagramComponent {
       host.innerHTML = svg;
       this.error.set('');
       this.makeModulesClickable(host, module);
+      this.makeInterfacesClickable(host, module);
     } catch {
       host.innerHTML = '';
       this.error.set(`Unable to load ${this.landscape.diagramFile(module)}.`);
@@ -84,6 +87,48 @@ export class DiagramComponent {
       target.addEventListener('keydown', (e) => {
         if ((e as KeyboardEvent).key === 'Enter') {
           this.router.navigate(['/module', label]);
+        }
+      });
+    });
+  }
+
+  /**
+   * Operation of the interface `name`: the one of the displayed module, else the only one with that id.
+   * `ref` (`data-ref="<provider>/<name>"` on a pill) names the provider when the label is ambiguous.
+   */
+  private operation(name: string, current?: string, ref?: string): Operation | undefined {
+    const operations = this.landscape.operations;
+    if (ref) {
+      const provider = ref.split('/')[0];
+      // A message of the displayed module on the provider's channel (subscribe for a user).
+      const message = [operations[`${current}/${ref}`], operations[`${current}/${name}`]].find(
+        (o) => o?.channel?.split('/')[1] === provider,
+      );
+      return message ?? operations[ref];
+    }
+    if (current && operations[`${current}/${name}`]) {
+      return operations[`${current}/${name}`];
+    }
+    const found = Object.values(operations).filter((o) => o.interface === name);
+    return found.length === 1 ? found[0] : undefined;
+  }
+
+  /** Interface pills whose REST operation is described (openapi.yml) open the operation pop-up. */
+  private makeInterfacesClickable(host: HTMLElement, current?: string): void {
+    host.querySelectorAll<SVGGElement>('g.box').forEach((pill) => {
+      const label = pill.querySelector(':scope > rect[rx="12"]') && pill.querySelector(':scope > text.ts');
+      const op = label ? this.operation(label.textContent?.trim() ?? '', current, pill.dataset['ref']) : undefined;
+      if (!op) {
+        return;
+      }
+      const open = () => this.viewer.open(op);
+      pill.classList.add('nav');
+      pill.setAttribute('role', 'button');
+      pill.setAttribute('tabindex', '0');
+      pill.addEventListener('click', open);
+      pill.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key === 'Enter') {
+          open();
         }
       });
     });

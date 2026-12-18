@@ -1,0 +1,72 @@
+# Draft: paths, schemas and payloads are proposals to review.
+asyncapi: 2.6.0
+info:
+  title: linker messages
+  version: 0.1.0
+channels:
+  module/linker/position:
+    publish:
+      operationId: linker.position.send
+      message:
+        $ref: '#/components/messages/position'
+  module/linker/geolocEvent.enter:
+    publish:
+      operationId: linker.geolocEvent.enter.send
+      message:
+        $ref: '#/components/messages/geolocEvent.enter'
+  module/linker/geolocEvent.leave:
+    publish:
+      operationId: linker.geolocEvent.leave.send
+      message:
+        $ref: '#/components/messages/geolocEvent.leave'
+  module/trailers/position:
+    subscribe:
+      operationId: trailers.position.receive
+      message:
+        $ref: '#/components/messages/position'
+  module/trucks/position:
+    subscribe:
+      operationId: trucks.position.receive
+      message:
+        $ref: '#/components/messages/position'
+components:
+  messages:
+    position:
+      $ref: ../asyncapi-global.yml#/components/messages/position
+    geolocEvent.enter:
+      messageId: geolocEvent.enter
+      name: geolocEvent.enter
+      title: Asset entered a place
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/GeolocEvent'
+    geolocEvent.leave:
+      messageId: geolocEvent.leave
+      name: geolocEvent.leave
+      title: Asset left a place
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/GeolocEvent'
+  schemas:
+    GeolocEvent:
+      type: object
+      required:
+      - assetId
+      - assetType
+      - placeId
+      - occurredAt
+      properties:
+        assetId:
+          type: string
+        assetType:
+          type: string
+          enum:
+          - trailer
+          - truck
+        placeId:
+          type: string
+        position:
+          $ref: ../asyncapi-global.yml#/components/schemas/Position
+        occurredAt:
+          type: string
+          format: date-time

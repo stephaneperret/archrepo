@@ -7,7 +7,7 @@ system:
         kind: CORE
         team: jupiter
         description: Manage connected asset events and provide realtime geofencing on registered area
-        architecture: modules/Linker
+        architecture: modules/linker/architecture
         provides:
           - msg: position
           - msg: geolocEvent.enter
@@ -23,6 +23,6 @@ system:
         kind: CORE
         team: jupiter
         description: host places as registered area
-        architecture: modules/Geoloc
+        architecture: modules/geoloc/architecture
         provides:
           - api: places
