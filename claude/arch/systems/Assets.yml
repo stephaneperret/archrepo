@@ -10,9 +10,9 @@ system:
         architecture: modules/linker/architecture
         provides:
           - msg: position
-          - msg: geolocEvent.enter
-          - msg: geolocEvent.leave
-          - api: list
+          - msg: event.enterPlace
+          - msg: event.leavePlace
+          - api: assets
           - ui: manage
         uses:
           - msg: trailers/position

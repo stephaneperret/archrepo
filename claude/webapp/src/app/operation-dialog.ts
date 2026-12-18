@@ -16,10 +16,14 @@ export function schemaRows(schema: OpenApiSchema | undefined, prefix = '', requi
   if (schema.circular) {
     return [{ name: prefix || '(body)', type: `recursive ${schema.circular}`, required }];
   }
+  if (schema.type === 'array' && schema.items && !prefix) {
+    // Body that is an array (e.g. a list of places): describe the fields of one item.
+    return schemaRows(schema.items, '[]', required);
+  }
   if (schema.type === 'object' || schema.properties) {
     const rows: Row[] = [];
     for (const [name, child] of Object.entries(schema.properties ?? {})) {
-      const path = prefix ? `${prefix}.${name}` : name;
+      const path = prefix ? (prefix === '[]' ? `[].${name}` : `${prefix}.${name}`) : name;
       const isRequired = schema.required?.includes(name) ?? false;
       const nested = child.type === 'object' || child.properties || child.type === 'array';
       rows.push({ name: path, type: label(child), required: isRequired, description: child.description });

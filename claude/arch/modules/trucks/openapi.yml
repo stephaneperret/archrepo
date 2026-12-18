@@ -8,7 +8,7 @@ security:
 paths:
   /trucks:
     post:
-      operationId: install
+      operationId: installTruck
       summary: Install a connected truck
       requestBody:
         required: true
@@ -38,11 +38,11 @@ components:
     TruckInstallation:
       type: object
       required:
-      - serialNumber
+      - VIN
       - deviceId
       properties:
-        serialNumber:
-          type: string
+        VIN:
+          $ref: '#/components/schemas/VIN'
         deviceId:
           type: string
           description: Embedded telematics unit
@@ -50,16 +50,22 @@ components:
       type: object
       required:
       - truckId
-      - serialNumber
+      - VIN
       - deviceId
       - installedAt
       properties:
         truckId:
           type: string
-        serialNumber:
-          type: string
+        VIN:
+          $ref: '#/components/schemas/VIN'
         deviceId:
           type: string
         installedAt:
           type: string
           format: date-time
+    VIN:
+      type: string
+      description: Vehicle Identification Number
+      minLength: 17
+      maxLength: 17
+      pattern: ^[A-HJ-NPR-Z0-9]{17}$

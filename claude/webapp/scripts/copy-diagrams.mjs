@@ -268,6 +268,7 @@ function readMessages(modules) {
 
 /** Copies the SVG files and writes landscape.json. Never throws, so a watcher survives. */
 export function sync() {
+  documents.clear(); // files referenced by `$ref` are read again at each sync
   try {
     mkdirSync(target, { recursive: true });
     const files = readdirSync(source).filter((f) => f.endsWith('.svg'));

@@ -11,4 +11,5 @@ system:
           - ui: activity
         uses:
           - msg: linker/position
-          - api: trailers/park
+          - api: trailers/parkTrailer
+          - api: trailers/pairTrailer

@@ -9,16 +9,16 @@ channels:
       operationId: linker.position.send
       message:
         $ref: '#/components/messages/position'
-  module/linker/geolocEvent.enter:
+  module/linker/event.enterPlace:
     publish:
-      operationId: linker.geolocEvent.enter.send
+      operationId: linker.event.enterPlace.send
       message:
-        $ref: '#/components/messages/geolocEvent.enter'
-  module/linker/geolocEvent.leave:
+        $ref: '#/components/messages/event.enterPlace'
+  module/linker/event.leavePlace:
     publish:
-      operationId: linker.geolocEvent.leave.send
+      operationId: linker.event.leavePlace.send
       message:
-        $ref: '#/components/messages/geolocEvent.leave'
+        $ref: '#/components/messages/event.leavePlace'
   module/trailers/position:
     subscribe:
       operationId: trailers.position.receive
@@ -33,16 +33,16 @@ components:
   messages:
     position:
       $ref: ../asyncapi-global.yml#/components/messages/position
-    geolocEvent.enter:
-      messageId: geolocEvent.enter
-      name: geolocEvent.enter
+    event.enterPlace:
+      messageId: event.enterPlace
+      name: event.enterPlace
       title: Asset entered a place
       contentType: application/json
       payload:
         $ref: '#/components/schemas/GeolocEvent'
-    geolocEvent.leave:
-      messageId: geolocEvent.leave
-      name: geolocEvent.leave
+    event.leavePlace:
+      messageId: event.leavePlace
+      name: event.leavePlace
       title: Asset left a place
       contentType: application/json
       payload:

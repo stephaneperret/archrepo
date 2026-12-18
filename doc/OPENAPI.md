@@ -4,7 +4,7 @@ ArchDSL provides a way to describe interactions between modules using 2 mechanis
 
 OpenAPI (v3) and its extension AsyncAPI (v2) are standards to document such interfaces. 
 
-The project is exploring **best practices** to link the ArchDSL functional interface (name capturing the intent of the interaction) with a detailed interface specification.
+The project is exploring **best practices** to link the ArchDSL functional interface (name capturing the intent of the interaction) with a detailed interface specification (wiring modules).
 
 ## OpenAPI for synchronous interfaces 
 
@@ -18,9 +18,10 @@ We follow the best practice to have one REST endpoint per API interface.
 
 For example :
 
-    api:rides/createRide
-        POST /api/v1/rides
-            operationId = createRide 
+    api:linker/assets
+        GET /assets
+            operationId = assets 
+ 
 
 ## AsyncAPI for asynchronous interfaces
 
@@ -33,25 +34,27 @@ One global file: `asyncapi-global.yml`
 
 The **operationId** attribute is managed using the ArchDSL module and interface identifiers suffixed by `.send` for publisher and `.receive` for consumer.  
 
-We follow the best practice to have one channel endpoint per MSG interface. The channel is named with the provider module and interface identifier.
+Any message that has similar identifier in various modules is automatically described as a shared component in the global file. Such approach creates built-in consistency for global messages governance (position) when issued by multiple modules (unlike event).
+
+We follow the best practice to have one channel endpoint per MSG interface. The channel is named with the provider module and interface identifier for publish/subscribe operations.
 
 For example :
     
-    msg:rides/event.rideUpdated
-        PUBLISH module/rides/event.rideUpdated
-            rides.event.rideUpdated.send
-        SUBSCRIBE module/rides/event.rideUpdated
-            rides.event.rideUpdated.receive
+    msg:linker/event.enterPlace
+        PUBLISH module/linker/event.enterPlace
+            operationId = linker.event.enterPlace.send
+        SUBSCRIBE module/linker/event.enterPlace
+            operationId = linker.event.enterPlace.receive
 
-### Featured OpenAPI skill and webapp for ArchDSL
+### Featured skill and webapp
 
-ArchDSL describes high-level architecture from landscape.yml file. Any module may have details such as OpenAPI specification files.
+ArchDSL describes high-level architecture from landscape.yml file. Modules owned by teams may collaborate to design interfaces details with OpenAPI specification files.
 
-The **archdsl-openapi.skill** helps maintain such link between ArchDSL architecture and OpenAPI specification. 
+The **archdsl-openapi.skill** helps maintain consistency between ArchDSL architecture and OpenAPI specification. 
 It takes care of linking rules on **operationId** and helps design consistent documentation. 
 Starting from scratch, it can produce most of the OpenAPI files from the ArchDSL description.  
 
-The **archdsl-diagrams.skill** helps producing interactive diagrams with a webapp that is supporting such OpenAPI files if present.
+The **archdsl-diagrams.skill** helps produce interactive diagrams with a webapp that is supporting such OpenAPI files if present.
 
 Selecting API interface in any module diagram will bring a pop-up with details extracted from OpenAPI files.
 

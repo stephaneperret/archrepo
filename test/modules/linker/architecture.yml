@@ -18,7 +18,7 @@ architecture:
         description: Link handler for assets position
   flows:
     # web flow
-    - flow: linker/list -> WebApp | assets list
+    - flow: linker/assets -> WebApp | assets list
     - flow: linker/manage -> WebApp | assets management
     - flow: WebApp -> Storage | store metadata
 
@@ -31,5 +31,5 @@ architecture:
     - flow: trucks/position -> LinkerQueue
     - flow: LinkerQueue -> LinkerHandler | receive assets position
     - flow: LinkerHandler -> linker/position | emit position event
-    - flow: LinkerHandler -> linker/geolocEvent.enter | emit enter event
-    - flow: LinkerHandler -> linker/geolocEvent.leave | emit leave event
+    - flow: LinkerHandler -> linker/event.enterPlace | emit enter event
+    - flow: LinkerHandler -> linker/event.leavePlace | emit leave event

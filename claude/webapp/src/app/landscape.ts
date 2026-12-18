@@ -89,6 +89,11 @@ export class Landscape {
       this.modules = [];
       this.interfaces = [];
     }
+    await this.loadOperations();
+  }
+
+  /** Reads the OpenAPI / AsyncAPI descriptions again (they change while the app is served). */
+  async loadOperations(): Promise<void> {
     try {
       const api = await firstValueFrom(
         this.http.get<{ operations?: Record<string, Operation> }>('diagrams/openapi.json', { headers: NO_CACHE }),

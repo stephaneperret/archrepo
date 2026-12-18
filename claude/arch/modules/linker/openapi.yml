@@ -8,7 +8,7 @@ security:
 paths:
   /assets:
     get:
-      operationId: list
+      operationId: assets
       summary: List linked assets
       parameters:
       - name: assetType

@@ -121,7 +121,13 @@ export class DiagramComponent {
       if (!op) {
         return;
       }
-      const open = () => this.viewer.open(op);
+      // The descriptions are fetched again at each click: a changed openapi.yml / asyncapi.yml
+      // shows in the pop-up without reloading the page.
+      const open = async () => {
+        await this.landscape.loadOperations();
+        const name = label?.textContent?.trim() ?? '';
+        this.viewer.open(this.operation(name, current, pill.dataset['ref']) ?? op);
+      };
       pill.classList.add('nav');
       pill.setAttribute('role', 'button');
       pill.setAttribute('tabindex', '0');

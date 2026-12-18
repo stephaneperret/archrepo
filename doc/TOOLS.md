@@ -26,7 +26,7 @@ For convenience modules are named with the system identifier it belongs to (ex: 
 
 The **dslcheck.py** tool is used to parse and validate archDSL consistency. This includes YAML syntax, entities identifiers and architecture consistency.
     
-### usage
+### Usage
     dslcheck.py <dsl-filename>
 
 Where <dsl-filename> is usually a lansdcape.yml file starting point for architecture definition.
@@ -35,7 +35,7 @@ Where <dsl-filename> is usually a lansdcape.yml file starting point for architec
 
 Output display the next error (exit 0) if any (exit code >0) or if the architecture definition is valid (exit code 0) a python dictionary modeling the data structure.
 
-## List all provided interfaces
+## List all interfaces
 
 The **dsllist.py** tool is used to list all provided interfaces following the name convention. It can be combined with text filtering tools for scripting. 
 
@@ -126,7 +126,7 @@ Output a list of differences using +/- lines:
 
 Example:
 
-Added an install API with client 
+Added an install API to trucks used by organization  
     
     --- Interfaces
     + api:trucks/install

@@ -1,15 +1,23 @@
 # ArchDSL language
 
-ArchDSL language purpose is to model an architecture landscape composed of actors, systems, modules, services and interfaces.
-It defines a functional description using YAML files **easy to create and maintain** with a focus on entities, interfaces, naming, and dependencies.
+ArchDSL language purpose is to capture an architecture landscape composed of actors, systems, modules, services and the interfaces in place for interaction.
+It defines a functional description using YAML files **easy to create and maintain** with a focus on entities, interfaces, naming, and dependencies. 
 
 ## ArchDSL principles
 
 **Actors** interact with **systems** composed of **modules** and **interfaces**. 
 
-> Actor -> _interface_ <- System/Module
+> Actor -> _interface_ -> System/Module
+>
+> System/Module -> _interface_ -> System/Module
 
-Actors are of 2 kind: 
+All entities and interfaces have a `name` identifier :
+- actor, system and module are global
+- interfaces are scoped to module
+
+### Entities
+
+Actors are of 2 `kind`: 
 - PERSON : model a real user 
 - MACHINE : model a client as a computational agent
 
@@ -17,47 +25,61 @@ System provides an abstraction for grouping modules.
 
 Modules depict functional containers with a description owned by a team and offering interfaces for interaction. 
 
-Modules are of 4 kind: 
+Modules are of 4 `kind`: 
 - INGESTION : interfacing function from external systems such as IoT devices or workflows 
 - CORE : main domain function not directly serving actors but other modules
 - APP :  function delivering value to actors  
 - DATA : specific function delivering data from a lake or warehouse
 
-A team and a description fields might be attached to a module. 
+A `team` and a `description` fields might be attached to a module. 
+
+### Interfaces
 
 Interfaces are of 3 kind:
 - UI : an interactive user interface that can be manipulated by a person
 - API : a synchronous API endpoint that can be call by a machine
 - MSG : an asynchronous message that can be emitted/received by a person or a machine
 
-> System/Module -> _interface_ <- System/Module
+Module exposes its interfaces using a 'provides' claim. Interactions are modeled by a `uses` claim on remote module provided interfaces.
+- an actor of kind PERSON (user) can claim the use of UI and MSG interfaces.
+- an actor of kind MACHINE (computer) can claim the use of API and MSG interfaces.
+- a module can claim the uses of UI, API and MSG interfaces.
 
-Internal architecture of a module is optional and is described as a set of services interconnected by flows: 
-- inbound from exposed module interfaces (handle an API call)
+NB: a user may expect to receive some information via email/sms.
+
+NB: a module may provide a UI that is composed of UIs from other modules such as in micro-frontend, monorepo, iframes or embedded WebViews on mobile 
+
+### Module internals 
+
+Internal architecture of a module is optional and is described as a set of `services` interconnected by flows: 
+
+> System/Module = { Services/Flows } <-> interfaces
+
+- inbound from exposed module interfaces (ex: handle an API call)
 - local in between services
-- outbound to exposed module interfaces (emit a MSG)
+- outbound to exposed module interfaces (ex: send a MSG)
 
-Services are of 3 kind: 
+Services are of 3 `kind`: 
 - PROCESS : computation service 
 - STORAGE : persistent storage service (database, file system, ...) 
 - QUEUE : persistent messaging service (queue, broker, ...)
 
-A description field might be attached to each service and flow step.
+A `description` field might be attached to each service and `flow` step.
 
-> System/Module = { Services/Flows } <-> interfaces
+There is a clear separation between a module definition (interfaces), and it's internal architecture (services).
 
-There is a clear separation between a module definition, and it's internal architecture.
+### Tools
 
-ArchDSL library performs validation of a landscape description and build a python data structure for tooling.
+ArchDSL library performs validation of an architecture landscape description and build a python data structure for tooling.
 
 - **dslcheck.py** tool is a simple front end of the ArchDSL library for validation
 - **dsllist.py** tool provides a list of all available interfaces 
 - **dsldep.py** tool computes dependencies on a given interface : providers and consumers
 - **dsldiff.py** tool help detect difference from two architecture definition : baseline and target
 
-## Architecture Diagrams
+## Interactive diagrams
 
-The AI skill included is able to produce 2 model of diagrams.
+The AI skill included is able to produce 2 model of diagrams and a webapp for navigation and extension.
 
 ### Architecture landscape
 
@@ -70,7 +92,7 @@ Example: test architecture landscape with 4 systems and 2 actors.
 
 This diagram offers a detail view of a module.
 - see external dependencies with other system/module
-- identify flows and which services are involved with module interfaces
+- identify flows and which services are involved with module interfaces (if provided)
 
 Example: test architecture module _linker_ in _Assets_ system with internal services & flows.
 ![](module-linker.svg "Module architecture")
@@ -106,22 +128,31 @@ Example: test architecture module _linker_ in _Assets_ system with internal serv
         )
     )
 
+Entry point is the **landscape.yml** file. It is the only file needed, nothing is configured from the project layout. 
 
-Entry point is the **landscape.yml** file. It is the only file name a tool needs: nothing is configured from the project layout.
-
-**prefix** information provides relative path information on Actor and System imported file. This might be useful for additional navigation/grouping/filtering tools capabilities.
+Nevertheless, Actors and Systems can be imported from different files. **prefix** information provides relative path information on imported file. This might be useful for additional navigation/grouping/filtering tools capabilities.
 
 ### File paths
 
 Every path written in import (actors and systems) or architecture (module internal description) is relative to the folder of the landscape.yml entry file, whatever file it is written in. The .yml extension is omitted.
 
-Example: with the entry file test/landscape.yml, the line architecture: modules/Linker written in test/systems/Assets.yml designates test/modules/Linker.yml, not test/systems/modules/Linker.yml.
+Example: with the entry file test/landscape.yml, the line `import: systems/Assets` designates `test/systems/Assets.yml`, not test/systems/modules/Linker.yml.
 
-Note that it is possible to use only a landscape.yml for the architecture description. 
+    landscape:
+    title: Test
+    actors:
+        - import: actors/Dispatcher
+        - import: actors/Organization
+    systems:
+        - import: systems/Connectivity
+        - import: systems/Assets
+        - import: systems/LiveMap
+        - import: systems/Trips
+
+Note that it is possible to use only a landscape.yml for all the architecture description. 
 However, optional module internal architecture description needs to be in a dedicated .yml file.
 
-
-## Naming convention
+### Naming convention
 
 ArchDSL follows a set of strict rules on identifier choice to ease reading and quickly derive a structure of things :  
 - _System_ is PascalCase identifier using alpha and digits
@@ -133,3 +164,4 @@ ArchDSL follows a set of strict rules on identifier choice to ease reading and q
 
 Other identifiers are free of capitalization rules using alpha, digit, dot '.', dash '-' and underscore '_'
 
+File path names (import, architecture) have no constraints . 

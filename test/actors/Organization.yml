@@ -2,8 +2,8 @@ actor:
   name: Organization
   kind: MACHINE
   uses:
-    - api: trailers/install
-    - api: trailers/park
-    - api: linker/list
-    - msg: linker/geolocEvent.enter
-    - msg: linker/geolocEvent.leave
+    - api: trailers/installTrailer
+    - api: trucks/installTruck
+    - api: linker/assets
+    - msg: linker/event.enterPlace
+    - msg: linker/event.leavePlace

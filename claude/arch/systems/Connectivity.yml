@@ -9,8 +9,9 @@ system:
         description: backend for connected trailers
         provides:
           - msg: position
-          - api: install
-          - api: park
+          - api: installTrailer
+          - api: parkTrailer
+          - api: pairTrailer
     - module:
         name: trucks
         kind: INGESTION
@@ -18,4 +19,4 @@ system:
         description: backend for connected trucks
         provides:
           - msg: position
-          - api: install
+          - api: installTruck

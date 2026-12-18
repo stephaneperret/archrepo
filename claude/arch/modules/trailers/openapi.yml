@@ -8,7 +8,7 @@ security:
 paths:
   /trailers:
     post:
-      operationId: install
+      operationId: installTrailer
       summary: Install a connected trailer
       requestBody:
         required: true
@@ -31,7 +31,7 @@ paths:
           description: Conflict with the current state
   /trailers/{trailerId}/parking:
     post:
-      operationId: park
+      operationId: parkTrailer
       summary: Declare a trailer as parked
       parameters:
       - name: trailerId
@@ -54,6 +54,37 @@ paths:
           description: Not found
         '409':
           description: Conflict with the current state
+  /trailers/{trailerId}/pairing:
+    post:
+      operationId: pairTrailer
+      summary: Pair a trailer to a truck
+      parameters:
+      - name: trailerId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pairing'
+      responses:
+        '200':
+          description: Trailer paired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trailer'
+        '400':
+          description: Invalid request
+        '401':
+          description: Missing or invalid token
+        '404':
+          description: Not found
+        '409':
+          description: Conflict with the current state
 components:
   securitySchemes:
     bearerAuth:
@@ -63,11 +94,11 @@ components:
     TrailerInstallation:
       type: object
       required:
-      - serialNumber
+      - VIN
       - deviceId
       properties:
-        serialNumber:
-          type: string
+        VIN:
+          $ref: '#/components/schemas/VIN'
         deviceId:
           type: string
           description: Embedded telematics unit
@@ -75,19 +106,30 @@ components:
       type: object
       required:
       - trailerId
-      - serialNumber
+      - VIN
       - deviceId
       - installedAt
+      - status
       properties:
         trailerId:
           type: string
-        serialNumber:
-          type: string
+        VIN:
+          $ref: '#/components/schemas/VIN'
         deviceId:
           type: string
         installedAt:
           type: string
           format: date-time
+        status:
+          type: string
+          enum:
+          - parked
+          - standstill
+          - moving
+        pairTo:
+          type: string
+          nullable: true
+          description: truckId of the truck the trailer is paired to
     Parking:
       type: object
       required:
@@ -99,3 +141,16 @@ components:
         parkedAt:
           type: string
           format: date-time
+    VIN:
+      type: string
+      description: Vehicle Identification Number
+      minLength: 17
+      maxLength: 17
+      pattern: ^[A-HJ-NPR-Z0-9]{17}$
+    Pairing:
+      type: object
+      required:
+      - truckId
+      properties:
+        truckId:
+          type: string
