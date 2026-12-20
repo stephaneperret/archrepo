@@ -60,13 +60,25 @@ def describe(landscape: str, name: Optional[str] = None) -> dict[str, Any]:
 @tool(READ)
 def list_interfaces(landscape: str, module: Optional[str] = None,
                     type: Optional[Literal["api", "msg", "ui"]] = None) -> list[dict[str, Any]]:
-    """List provided interfaces (kind:System.module/interface) with their number of consumers."""
+    """List provided interfaces (kind:module/interface) with their number of consumers."""
     return q.list_interfaces(landscape, module, type)
 
 
 @tool(READ)
+def list_public_interfaces(landscape: str) -> list[str]:
+    """List public interfaces, i.e. those used by at least one actor, as kind:module/interface."""
+    return q.public_interfaces(landscape)
+
+
+@tool(READ)
+def public_interfaces_by_actor(landscape: str) -> list[dict[str, Any]]:
+    """For each actor, the public interfaces it uses (kind:module/interface)."""
+    return q.public_interfaces_by_actor(landscape)
+
+
+@tool(READ)
 def interface_dependencies(landscape: str, interface: str) -> list[dict[str, Any]]:
-    """Providers and consumers of an interface: 'name', 'module/name' or 'kind:System.module/name'."""
+    """Providers and consumers of an interface: 'name', 'module/name' or 'kind:module/name'."""
     return q.dependencies(landscape, interface)
 
 

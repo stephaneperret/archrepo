@@ -46,3 +46,9 @@ components:
           type: number
           minimum: -180
           maximum: 180
+    VIN:
+      type: string
+      description: Vehicle Identification Number
+      minLength: 17
+      maxLength: 17
+      pattern: ^[A-HJ-NPR-Z0-9]{17}$

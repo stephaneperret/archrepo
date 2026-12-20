@@ -10,7 +10,7 @@ import pytest
 from mcp import Client, StdioServerParameters
 
 HERE = Path(__file__).resolve().parent.parent
-EXAMPLES = HERE.parents[1] / "test"
+EXAMPLES = HERE / "tests" / "fixture"  # self-contained: independent from the repository examples
 L = "landscape.yml"
 
 
@@ -63,10 +63,17 @@ def change(root, *operations, **extra):
 def test_read_tools(root):
     assert ok(root, "validate_landscape", landscape=f"arch/{L}")["valid"]
     assert ok(root, "describe", landscape=f"arch/{L}", name="linker")["module"] == "Assets.linker"
-    assert len(ok(root, "list_interfaces", landscape=f"arch/{L}")) == 12
+    listed = ok(root, "list_interfaces", landscape=f"arch/{L}")
+    assert len(listed) == 12 and all("." not in i["id"].split("/")[0] for i in listed)
+    assert sorted(ok(root, "list_public_interfaces", landscape=f"arch/{L}")) == sorted([
+        "ui:linker/manage", "ui:tracker/track", "ui:tracer/activity", "api:trailers/install",
+        "api:trailers/park", "api:linker/list", "msg:linker/geolocEvent.enter", "msg:linker/geolocEvent.leave"])
+    by_actor = {a["actor"]: a for a in ok(root, "public_interfaces_by_actor", landscape=f"arch/{L}")}
+    assert by_actor["Dispatcher"]["interfaces"] == ["ui:linker/manage", "ui:tracker/track", "ui:tracer/activity"]
+    assert by_actor["Organization"]["kind"] == "MACHINE" and len(by_actor["Organization"]["interfaces"]) == 5
     found = ok(root, "interface_dependencies", landscape=f"arch/{L}", interface="position")
     assert {d["interface"] for d in found} == {
-        "msg:Connectivity.trailers/position", "msg:Connectivity.trucks/position", "msg:Assets.linker/position"}
+        "msg:trailers/position", "msg:trucks/position", "msg:linker/position"}
     impact = ok(root, "module_impact", landscape=f"arch/{L}", module="geoloc")
     assert {d["from"] for d in impact["dependencies"]} >= {"linker", "tracker", "actor:Dispatcher"}
     assert ok(root, "diff_landscapes", baseline=f"baseline/{L}", target=f"arch/{L}") == {}

@@ -1,0 +1,7 @@
+actor:
+  name: Dispatcher
+  kind: PERSON
+  uses:
+    - ui: linker/manage
+    - ui: tracker/track
+    - ui: tracer/activity

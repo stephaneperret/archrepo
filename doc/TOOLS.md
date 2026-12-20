@@ -37,7 +37,7 @@ Output display the next error (exit 0) if any (exit code >0) or if the architect
 
 ## List all interfaces
 
-The **dsllist.py** tool is used to list all provided interfaces following the name convention. It can be combined with text filtering tools for scripting. 
+The **dsllist.py** tool is used to list all interfaces following the name convention. It can be combined with text filtering tools for scripting. 
 
 ### Usage
     dsllist.py <dsl-filename>
@@ -51,17 +51,45 @@ Output display the list of all interfaces, one interface name by line.
 Example:
 
     msg:trailers/position
-    api:trailers/install
-    api:trailers/park
+    api:trailers/installTrailer
+    api:trailers/parkTrailer
+    api:trailers/pairTrailer
     msg:trucks/position
+    api:trucks/installTruck
     msg:linker/position
-    msg:linker/geolocEvent.enter
-    msg:linker/geolocEvent.leave
-    api:linker/list
+    msg:linker/event.enterPlace
+    msg:linker/event.leavePlace
+    api:linker/assets
     ui:linker/manage
     api:geoloc/places
     ui:tracker/track
     ui:tracer/activity
+    msg:tracer/notifyPairing
+
+# List public interfaces
+
+The **dslpub.py** tool is used to list only public interfaces following the name convention. It can be combined with text filtering tools for scripting. An interface is public if used by an actor who models the external world.
+
+### Usage
+    dslpub.py <dsl-filename>
+
+Where <dsl-filename> is usually a lansdcape.yml file starting point for architecture definition.
+
+### Result 
+
+Output display the list of public interfaces, one interface name by line.
+
+Example:
+
+    ui:linker/manage
+    ui:tracker/track
+    ui:tracer/activity
+    msg:tracer/notifyPairing
+    api:trailers/installTrailer
+    api:trucks/installTruck
+    api:linker/assets
+    msg:linker/event.enterPlace
+    msg:linker/event.leavePlace
 
 ## List interface dependencies
 
@@ -84,21 +112,24 @@ Wrong interface identifier, available ones are listed.
     Interface [positio] not found !
     --- Available interfaces
     activity
-    geolocEvent.enter
-    geolocEvent.leave
-    install
-    list
+    assets
+    event.enterPlace
+    event.leavePlace
+    installTrailer
+    installTruck
     manage
-    park
+    notifyPairing
+    pairTrailer
+    parkTrailer
     places
     position
     track
 
 Asset geofencing enter event message is sent to an actor 
 
-    Interface: geolocEvent.enter
+    Interface: event.enterPlace
     --- Dependencies
-     msg:linker/geolocEvent.enter -> Organization
+    msg:linker/event.enterPlace -> Organization
 
 Connectivity position message is crossing 4 modules
 
@@ -129,7 +160,7 @@ Example:
 Added an install API to trucks used by organization  
     
     --- Interfaces
-    + api:trucks/install
+    + api:trucks/installTruck
     --- References
-    + api:trucks/install -> Organization
+    + api:trucks/installTruck -> Organization
 

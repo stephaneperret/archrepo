@@ -675,20 +675,30 @@ class ArchLandscape:
         ret.sort()
         return ret
 
-    def get_all_interfaces(self):
+    def get_all_interfaces(self, public_only=False):
         if not self.__ready:
             raise ArchException("architecture DSL not checked")
         ret = []
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
-            for module in modules.keys():
-                module_data = modules[module]
-                interfaces = module_data.get('interfaces')
-                for interface in interfaces:
-                    interface_data = interfaces[interface]
-                    ret.append(self.format_interface(interface_data.get('type'), module, interface))
+        if public_only:
+            actors = self.__db.get('actors')
+            for actor in actors.keys():
+                actor_data = actors[actor]
+                deps = actor_data.get('deps')
+                for d in deps:
+                    elt = self.format_interface(d.get('type'), d.get('module'), d.get('interface'))
+                    if elt not in ret:
+                        ret.append(elt)
+        else:
+            systems = self.__db.get('systems')
+            for system in systems.keys():
+                system_data = systems[system]
+                modules = system_data.get('modules')
+                for module in modules.keys():
+                    module_data = modules[module]
+                    interfaces = module_data.get('interfaces')
+                    for interface in interfaces:
+                        interface_data = interfaces[interface]
+                        ret.append(self.format_interface(interface_data.get('type'), module, interface))
         return ret
 
     def build_dependencies(self, interface_name):

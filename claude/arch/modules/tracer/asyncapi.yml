@@ -9,7 +9,40 @@ channels:
       operationId: linker.position.receive
       message:
         $ref: '#/components/messages/position'
+  module/tracer/notifyPairing:
+    publish:
+      operationId: tracer.notifyPairing.send
+      message:
+        $ref: '#/components/messages/notifyPairing'
 components:
   messages:
     position:
       $ref: ../asyncapi-global.yml#/components/messages/position
+    notifyPairing:
+      messageId: notifyPairing
+      name: notifyPairing
+      title: Trailer paired to a truck
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/NotifyPairing'
+  schemas:
+    NotifyPairing:
+      type: object
+      required:
+      - date
+      - position
+      - text
+      - truckVIN
+      - trailerVIN
+      properties:
+        date:
+          type: string
+          format: date-time
+        position:
+          $ref: ../asyncapi-global.yml#/components/schemas/Position
+        text:
+          type: string
+        truckVIN:
+          $ref: ../asyncapi-global.yml#/components/schemas/VIN
+        trailerVIN:
+          $ref: ../asyncapi-global.yml#/components/schemas/VIN

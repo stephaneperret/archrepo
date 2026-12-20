@@ -46,6 +46,11 @@ A client only gives the landscape entry file; no project folder is configured in
 
 `ARCHDSL_HOME` only locates the tool code (`archdsl.py`, `dslcheck.py`, ...); it defaults to the repository's `src` folder.
 
+## Naming
+
+An interface is always written `kind:module/interface` (for example `api:trailers/install`), never with its
+system: a module may move to another system. Systems still appear in module names (`Assets.linker`).
+
 ## Tools
 
 | Tool | Purpose |
@@ -53,6 +58,8 @@ A client only gives the landscape entry file; no project folder is configured in
 | `validate_landscape` | errors, counts and warnings |
 | `describe` | overview, or one actor, system or module |
 | `list_interfaces` | provided interfaces and number of consumers |
+| `list_public_interfaces` | interfaces used by actors (as `dslpub.py`) |
+| `public_interfaces_by_actor` | the same, grouped by actor |
 | `interface_dependencies` | providers and consumers of an interface |
 | `module_impact` | transitive consumers or providers of a module |
 | `diff_landscapes` | `+/-` differences, optionally including services and flows |

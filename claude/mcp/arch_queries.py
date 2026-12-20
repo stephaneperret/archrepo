@@ -137,19 +137,35 @@ def consumers_of(model, module, interface):
 
 def list_interfaces(path, module=None, kind=None):
     model = load(path).get_model()
-    return [{"id": f"{d['type']}:{s}.{m}/{name}", "ref": f"{m}/{name}",
-             "consumers": len(consumers_of(model, m, name))}
+    return [{"id": f"{d['type']}:{m}/{name}", "consumers": len(consumers_of(model, m, name))}
             for s, m, data in modules(model) if module in (None, m, f"{s}.{m}")
             for name, d in data["interfaces"].items() if kind in (None, d["type"])]
 
 
+def public_interfaces(path):
+    """Interfaces used by at least one actor, as kind:module/interface (what dslpub.py lists).
+
+    An interface is always named kind:module/interface: the system is left out on purpose,
+    a module may move to another system.
+    """
+    return load(path).get_all_interfaces(public_only=True)
+
+
+def public_interfaces_by_actor(path):
+    """For each actor, the interfaces it uses (kind:module/interface), in landscape order."""
+    arch = load(path)
+    return [{"actor": name, "kind": data["kind"],
+             "interfaces": [arch.format_interface(d["type"], d["module"], d["interface"]) for d in data["deps"]]}
+            for name, data in arch.get_model()["actors"].items()]
+
+
 def dependencies(path, interface):
-    """Accepts 'name', 'module/name', 'kind:module/name' or 'kind:System.module/name'."""
+    """Accepts 'name', 'module/name' or 'kind:module/name'."""
     model = load(path).get_model()
     kind, _, rest = interface.rpartition(":")
     owner, _, name = rest.rpartition("/")
     matches = [
-        {"interface": f"{d['type']}:{s}.{m}/{i}", "consumers": consumers_of(model, m, i)}
+        {"interface": f"{d['type']}:{m}/{i}", "consumers": consumers_of(model, m, i)}
         for s, m, data in modules(model)
         for i, d in data["interfaces"].items()
         if i == name and owner in ("", m, f"{s}.{m}") and kind in ("", d["type"])

@@ -1,0 +1,24 @@
+# DSL landscape single systems
+system:
+  name: Assets
+  includes:
+    - module:
+        name: linker
+        kind: CORE
+        architecture: modules/Linker
+        provides:
+          - msg: position
+          - msg: geolocEvent.enter
+          - msg: geolocEvent.leave
+          - api: list
+          - ui: manage
+        uses:
+          - msg: trailers/position
+          - msg: trucks/position
+          - api: geoloc/places
+    - module:
+        name: geoloc
+        kind: CORE
+        architecture: modules/Geoloc
+        provides:
+          - api: places

@@ -42,13 +42,14 @@ All descriptive knowledge in **doc** folder:
 
 - ArchDSL : architecture domain specific language
 - Tools : validator, list, deps and diff on architectures
+- OpenAPI : bind architecture interfaces to OpenAI standard
 
 **src** : source code in python3 around the archdsl.py core library
 
 **test** : an architecture example for testing
 
 **claude** : AI materials 
-- skills : ArchDSL related skills 
+- skills : ArchDSL related skills (diagrams,openapi)
 - mcp : ArchDSL MCP server exposing tools
 - arch : a target architecture derived from test example (baseline)
 - diagrams : generated diagrams 

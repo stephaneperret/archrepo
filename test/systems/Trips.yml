@@ -9,6 +9,7 @@ system:
         description: Register connected assets activity and provide a trace on a map.
         provides:
           - ui: activity
+          - msg: notifyPairing
         uses:
           - msg: linker/position
           - api: trailers/parkTrailer

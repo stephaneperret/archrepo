@@ -12,5 +12,6 @@
   {"id": "ui:Assets.linker/manage", "ref": "linker/manage", "consumers": 1},
   {"id": "api:Assets.geoloc/places", "ref": "geoloc/places", "consumers": 1},
   {"id": "ui:LiveMap.tracker/track", "ref": "tracker/track", "consumers": 1},
-  {"id": "ui:Trips.tracer/activity", "ref": "tracer/activity", "consumers": 1}
+  {"id": "ui:Trips.tracer/activity", "ref": "tracer/activity", "consumers": 1},
+  {"id": "msg:Trips.tracer/notifyPairing", "ref": "tracer/notifyPairing", "consumers": 1}
 ]

@@ -5,3 +5,5 @@ actor:
     - ui: linker/manage
     - ui: tracker/track
     - ui: tracer/activity
+    - msg: tracer/notifyPairing
+
