@@ -10,7 +10,7 @@ import yaml
 
 # global class
 ACTOR = 'actor'
-SYSTEM = 'system'
+DOMAIN = 'domain'
 MODULE = 'module'
 SERVICE = 'service'
 API = 'api'
@@ -45,7 +45,7 @@ class ArchLandscape:
         self.__context_function = None
         self.__context_service = None
         self.__context_module = None
-        self.__context_system = None
+        self.__context_domain = None
         self.__context_actor = None
         self.__deps = None
         self.__interface = None
@@ -76,25 +76,25 @@ class ArchLandscape:
 
         # reset error context
         self.__context_actor = None
-        self.__context_system = None
+        self.__context_domain = None
         self.__context_module = None
         self.__context_service = None
         self.__context_function = 'landscape'
 
-        # read actors and systems in landscape
+        # read actors and domains in landscape
         yaml_landscape = self.__load_yaml(self.filename)
         landscape = yaml_landscape.get('landscape').get('title')
-        yaml_systems = yaml_landscape.get('landscape').get('systems')
+        yaml_domains = yaml_landscape.get('landscape').get('domains')
         yaml_actors = yaml_landscape.get('landscape').get('actors')
 
-        self.__db = dict(landscape=landscape, actors=dict(), systems=dict())
-        for elt in yaml_systems:
+        self.__db = dict(landscape=landscape, actors=dict(), domains=dict())
+        for elt in yaml_domains:
             if 'import' in elt.keys():
                 prefix = elt.get('import')
-                yaml_system = self.__load_yaml(self.path + prefix + '.yml')
-                self.__add_system(yaml_system.get('system'), prefix.split('/'))
-            if 'system' in elt.keys():
-                self.__add_system(elt.get('system'), [])
+                yaml_domain = self.__load_yaml(self.path + prefix + '.yml')
+                self.__add_domain(yaml_domain.get('domain'), prefix.split('/'))
+            if 'domain' in elt.keys():
+                self.__add_domain(elt.get('domain'), [])
         for elt in yaml_actors:
             if 'import' in elt.keys():
                 prefix = elt.get('import')
@@ -109,7 +109,7 @@ class ArchLandscape:
 
         # disable error context
         self.__context_actor = None
-        self.__context_system = None
+        self.__context_domain = None
         self.__context_module = None
         self.__context_service = None
         self.__context_function = 'model'
@@ -120,8 +120,8 @@ class ArchLandscape:
         print("\nError in " + str(self.__context_function) + " - " + msg, file=sys.stderr)
         if self.__context_actor is not None:
             print("\tActor " + str(self.__context_actor), file=sys.stderr)
-        if self.__context_system is not None:
-            print("\tSystem " + str(self.__context_system), file=sys.stderr)
+        if self.__context_domain is not None:
+            print("\tdomain " + str(self.__context_domain), file=sys.stderr)
         if self.__context_module is not None:
             print("\tModule " + str(self.__context_module), file=sys.stderr)
         if self.__context_service is not None:
@@ -221,9 +221,9 @@ class ArchLandscape:
             self.__raise_error('architecture is not allowed for ' + kind + ' modules')
 
     def __check_identifier(self, kind, name):
-        if kind == SYSTEM and not self.__is_pascal_case(name):
-            self.__raise_error('incorrect PascalCase identifier for system: ' + name)
-        if kind == MODULE and not self.__is_kebab_case(name):
+        if kind is DOMAIN and not self.__is_pascal_case(name):
+            self.__raise_error('incorrect PascalCase identifier for domain: ' + name)
+        if kind is MODULE and not self.__is_kebab_case(name):
             self.__raise_error('incorrect kebab-case identifier for module: ' + name)
         if kind in [MSG, API, UI] and not self.__is_dot_list_of_camel_case(name):
             self.__raise_error('incorrect camelCase identifiers dot list for interface: ' + name)
@@ -243,19 +243,19 @@ class ArchLandscape:
             self.__raise_error('incorrect interface identifier in reference: ' + interface)
         return module, interface
 
-    def __add_system(self, yaml_sys, prefix):
-        self.__check_keys(yaml_sys.keys(), ['name', 'includes'], ['external'])
-        self.__context_function = "system"
+    def __add_domain(self, yaml_dom, prefix):
+        self.__check_keys(yaml_dom.keys(), ['name', 'includes'], ['external'])
+        self.__context_function = "domain"
         self.__context_actor = None
-        self.__context_system = system = yaml_sys.get('name')
-        self.__check_identifier(SYSTEM, system)
-        # register system
-        if system in self.__db.get('systems').keys():
-            self.__raise_error('system already defined: ' + system)
-        system_data = dict(prefix=prefix, modules=dict())
-        self.__db.get('systems')[system] = system_data
+        self.__context_domain = domain = yaml_dom.get('name')
+        self.__check_identifier(DOMAIN, domain)
+        # register domain
+        if domain in self.__db.get('domains').keys():
+            self.__raise_error('domain already defined: ' + domain)
+        domain_data = dict(prefix=prefix, modules=dict())
+        self.__db.get('domains')[domain] = domain_data
         # self.index modules and gather dependencies
-        modules = yaml_sys.get('includes')
+        modules = yaml_dom.get('includes')
         if modules is not None:
             for m in modules:
                 self.__context_module = None
@@ -280,8 +280,8 @@ class ArchLandscape:
                                    deps=[],
                                    team=team,
                                    description=description)
-                system_data.get('modules')[module] = module_data
-                self.__index[module] = system
+                domain_data.get('modules')[module] = module_data
+                self.__index[module] = domain
                 # add provides
                 if 'provides' in yaml_module.keys():
                     provides = yaml_module.get('provides')
@@ -340,8 +340,8 @@ class ArchLandscape:
                                 self.__deps.append({'module': module, 'rtype': UI, 'rmod': m, 'rint': i})
 
     def __add_placehoder(self, module):
-        system_data = self.__db.get('systems')[self.__index[module]]
-        module_data = system_data.get('modules')[module]
+        domain_data = self.__db.get('domains')[self.__index[module]]
+        module_data = domain_data.get('modules')[module]
         service_data = dict(kind=PLACEHOLDER_KIND,
                             inbound=[],
                             local=[],
@@ -353,8 +353,8 @@ class ArchLandscape:
     def __add_architecture(self, module, yaml_arch):
         self.__check_keys(yaml_arch.keys(), ['services', 'flows'], [])
         local = []
-        system_data = self.__db.get('systems')[self.__index[module]]
-        module_data = system_data.get('modules')[module]
+        domain_data = self.__db.get('domains')[self.__index[module]]
+        module_data = domain_data.get('modules')[module]
         if 'services' in yaml_arch.keys():
             services = yaml_arch.get('services')
             self.__context_function = "module/services"
@@ -428,7 +428,7 @@ class ArchLandscape:
         self.__check_keys(yaml_act.keys(), ['name', 'kind'], ['uses'])
         self.__context_function = 'actor'
         self.__context_actor = actor = yaml_act.get('name')
-        self.__context_system = None
+        self.__context_domain = None
         self.__context_module = None
         self.__context_service = None
         kind = yaml_act.get('kind')
@@ -466,8 +466,8 @@ class ArchLandscape:
     def __check_reference_is_correct(self, rtype, rmod, rint):
         if rmod not in self.__index.keys():
             self.__raise_error('unknown module: ' + rmod)
-        system_data = self.__db.get('systems')[self.__index[rmod]]
-        module_data = system_data.get('modules')[rmod]
+        domain_data = self.__db.get('domains')[self.__index[rmod]]
+        module_data = domain_data.get('modules')[rmod]
         if rint not in module_data.get('interfaces').keys():
             self.__raise_error(rtype + ' not provided by module ' + rmod + ': ' + rint)
 
@@ -479,28 +479,28 @@ class ArchLandscape:
     def __check_service_exists(self, mod, srv):
         if mod not in self.__index.keys():
             self.__raise_error('unknown module: ' + mod)
-        system_data = self.__db.get('systems')[self.__index[mod]]
-        module_data = system_data.get('modules')[mod]
+        domain_data = self.__db.get('domains')[self.__index[mod]]
+        module_data = domain_data.get('modules')[mod]
         if srv not in module_data.get('services').keys():
             self.__raise_error('service not provided by module' + mod + ': ' + srv)
 
     def __add_deps(self):
         for d in self.__deps:
             self.__context_actor = None
-            self.__context_system = None
+            self.__context_domain = None
             self.__context_module = None
             self.__context_service = None
             if 'module' in d.keys():
                 self.__context_function = 'module/uses'
                 self.__context_module = module = d.get('module')
-                system_data = self.__db.get('systems')[self.__index[module]]
-                module_data = system_data.get('modules')[module]
+                domain_data = self.__db.get('domains')[self.__index[module]]
+                module_data = domain_data.get('modules')[module]
                 rtype = d.get('rtype')
                 rmod = d.get('rmod')
                 rint = d.get('rint')
                 self.__check_reference_is_correct(rtype, rmod, rint)
-                rsys = self.__index[rmod]
-                module_data.get('deps').append(dict(type=rtype, system=rsys, module=rmod, interface=rint))
+                rdom = self.__index[rmod]
+                module_data.get('deps').append(dict(type=rtype, domain=rdom, module=rmod, interface=rint))
             if 'actor' in d.keys():
                 self.__context_function = 'actor/uses'
                 self.__context_actor = actor = d.get('actor')
@@ -509,14 +509,14 @@ class ArchLandscape:
                 rmod = d.get('rmod')
                 rint = d.get('rint')
                 self.__check_reference_is_correct(rtype, rmod, rint)
-                rsys = self.__index[rmod]
-                actor_data.get('deps').append(dict(type=rtype, system=rsys, module=rmod, interface=rint))
+                rdom = self.__index[rmod]
+                actor_data.get('deps').append(dict(type=rtype, domain=rdom, module=rmod, interface=rint))
             if 'service' in d.keys():
                 self.__context_function = 'module/flows'
                 self.__context_module = module = d.get('in')
-                self.__context_system = system = self.__index[module]
-                system_data = self.__db.get('systems')[system]
-                module_data = system_data.get('modules')[module]
+                self.__context_domain = domain = self.__index[module]
+                domain_data = self.__db.get('domains')[domain]
+                module_data = domain_data.get('modules')[module]
                 service = d.get('service')
                 link = d.get('link')
                 to = d.get('to')
@@ -529,41 +529,41 @@ class ArchLandscape:
                 if link == 'IN':
                     rtype = self.__check_interface_exists(service)
                     rmod, rint = self.__check_reference(service)
-                    rsys = self.__index[rmod]
-                    # print(module, 'IN', rsys, rmod, rint, rtype)
+                    rdom = self.__index[rmod]
+                    # print(module, 'IN', rdom, rmod, rint, rtype)
                     if rtype != MSG and rmod != module:
                         self.__raise_error('inbound reference to ' + rtype + ' not provided by module: ' + service)
                     if rtype == MSG and rmod == module:
                         self.__raise_error('inbound reference to ' + rtype + ' provided by module: ' + service)
                     service_data = module_data.get('services')[to]
                     service_data.get('inbound').append(
-                        dict(type=rtype, system=rsys, module=rmod, interface=rint, description=description))
+                        dict(type=rtype, domain=rdom, module=rmod, interface=rint, description=description))
                 if link == 'OUT':
                     rtype = self.__check_interface_exists(to)
                     rmod, rint = self.__check_reference(to)
-                    rsys = self.__index[rmod]
-                    # print(module, 'OUT', rsys, rmod, rint, rtype)
+                    rdom = self.__index[rmod]
+                    # print(module, 'OUT', rdom, rmod, rint, rtype)
                     if rtype != MSG and rmod == module:
                         self.__raise_error('outbound reference to ' + rtype + ' provided by module: ' + to)
                     if rtype == MSG and rmod != module:
                         self.__raise_error('outbound reference to ' + rtype + ' not provided by module: ' + to)
                     service_data = module_data.get('services')[service]
                     service_data.get('outbound').append(
-                        dict(type=rtype, system=rsys, module=rmod, interface=rint, description=description))
+                        dict(type=rtype, domain=rdom, module=rmod, interface=rint, description=description))
 
     def __manage_placeholders(self):
         # connect provides and uses to internal service
         for module in self.__placeholders:
-            system = self.__index[module]
-            module_data = self.__db.get('systems')[system].get('modules')[module]
+            domain = self.__index[module]
+            module_data = self.__db.get('domains')[domain].get('modules')[module]
             service_data = module_data.get('services')[PLACEHOLDER_NAME]
             deps = module_data.get('deps')
             for d in deps:
                 rtype = d.get('type')
-                rsys = d.get('system')
+                rdom = d.get('domain')
                 rmod = d.get('module')
                 rint = d.get('interface')
-                ref = dict(type=rtype, system=rsys, module=rmod, interface=rint, description='')
+                ref = dict(type=rtype, domain=rdom, module=rmod, interface=rint, description='')
                 if rtype == MSG:
                     service_data.get('inbound').append(ref)
                 else:
@@ -572,7 +572,7 @@ class ArchLandscape:
             for interface in interfaces.keys():
                 interface_data = interfaces[interface]
                 interface_type = interface_data.get('type')
-                ref = dict(type=interface_type, system=system, module=module, interface=interface, description='')
+                ref = dict(type=interface_type, domain=domain, module=module, interface=interface, description='')
                 if interface_type == MSG:
                     service_data.get('outbound').append(ref)
                 else:
@@ -584,11 +584,11 @@ class ArchLandscape:
         # - inbound for MSG (receive from other module)
         # - outbound for API and UI (call to other module)
         self.__context_actor = None
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            self.__context_system = system
-            system_data = systems[system]
-            modules = system_data.get('modules')
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            self.__context_domain = domain
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             for module in modules.keys():
                 self.__context_module = module
                 module_data = modules[module]
@@ -610,15 +610,15 @@ class ArchLandscape:
             rtype = e.get('type')
             if rtype != type_filter:
                 continue
-            rsys = e.get('system')
+            rdom = e.get('domain')
             rmod = e.get('module')
             rint = e.get('interface')
             found = False
             for d in deps:
-                dsys = d.get('system')
+                ddom = d.get('domain')
                 dmod = d.get('module')
                 dint = d.get('interface')
-                if rsys == dsys and rmod == dmod and rint == dint:
+                if rdom == ddom and rmod == dmod and rint == dint:
                     found = True
                     break
             if not found:
@@ -626,19 +626,19 @@ class ArchLandscape:
                                    + ' interface not declared at module level: '
                                    + rmod + '/' + rint)
 
-    def __add_actor_to_index(self, actor, dsys, dmod, dint):
-        index = self.__db.get('systems')[dsys].get('modules')[dmod].get('interfaces')[dint].get('index')
+    def __add_actor_to_index(self, actor, ddom, dmod, dint):
+        index = self.__db.get('domains')[ddom].get('modules')[dmod].get('interfaces')[dint].get('index')
         for i in index:
             if i.get('actor') == actor:
                 return
         index.append(dict(actor=actor))
 
-    def __add_module_to_index(self, system, module, dsys, dmod, dint):
-        index = self.__db.get('systems')[dsys].get('modules')[dmod].get('interfaces')[dint].get('index')
+    def __add_module_to_index(self, domain, module, ddom, dmod, dint):
+        index = self.__db.get('domains')[ddom].get('modules')[dmod].get('interfaces')[dint].get('index')
         for i in index:
-            if i.get('system') == system and i.get('module') == module:
+            if i.get('domain') == domain and i.get('module') == module:
                 return
-        index.append(dict(system=system, module=module))
+        index.append(dict(domain=domain, module=module))
 
     def __add_indexes(self):
         # build index for each module interface
@@ -647,25 +647,25 @@ class ArchLandscape:
             actor_data = actors[actor]
             deps = actor_data.get('deps')
             for d in deps:
-                self.__add_actor_to_index(actor, d.get('system'), d.get('module'), d.get('interface'))
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
+                self.__add_actor_to_index(actor, d.get('domain'), d.get('module'), d.get('interface'))
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             for module in modules.keys():
                 module_data = modules[module]
                 deps = module_data.get('deps')
                 for d in deps:
-                    self.__add_module_to_index(system, module, d.get('system'), d.get('module'), d.get('interface'))
+                    self.__add_module_to_index(domain, module, d.get('domain'), d.get('module'), d.get('interface'))
 
     def get_interfaces_identifier(self):
         if not self.__ready:
             raise ArchException("architecture DSL not checked")
         ret = []
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             for module in modules.keys():
                 module_data = modules[module]
                 interfaces = module_data.get('interfaces')
@@ -689,10 +689,10 @@ class ArchLandscape:
                     if elt not in ret:
                         ret.append(elt)
         else:
-            systems = self.__db.get('systems')
-            for system in systems.keys():
-                system_data = systems[system]
-                modules = system_data.get('modules')
+            domains = self.__db.get('domains')
+            for domain in domains.keys():
+                domain_data = domains[domain]
+                modules = domain_data.get('modules')
                 for module in modules.keys():
                     module_data = modules[module]
                     interfaces = module_data.get('interfaces')
@@ -705,12 +705,12 @@ class ArchLandscape:
         if not self.__ready:
             raise ArchException("architecture DSL not checked")
         actors = self.__db.get('actors')
-        systems = self.__db.get('systems')
+        domains = self.__db.get('domains')
         ret = {}
         # find all interface providers
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             providers = {}
             for module in modules.keys():
                 module_data = modules[module]
@@ -718,7 +718,7 @@ class ArchLandscape:
                 if interface_name in interfaces.keys():
                     providers[module] = []
             if len(providers) > 0:
-                ret[system] = providers
+                ret[domain] = providers
         # add all consumers
         for actor in actors.keys():
             actor_data = actors[actor]
@@ -726,21 +726,21 @@ class ArchLandscape:
             for d in deps:
                 if d.get('interface') == interface_name:
                     rtype = d.get('type')
-                    rsys = d.get('system')
+                    rdom = d.get('domain')
                     rmod = d.get('module')
-                    ret[rsys][rmod].append(dict(actor=actor, type=rtype))
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
+                    ret[rdom][rmod].append(dict(actor=actor, type=rtype))
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             for module in modules.keys():
                 module_data = modules[module]
                 deps = module_data.get('deps')
                 for d in deps:
                     if d.get('interface') == interface_name:
                         rtype = d.get('type')
-                        rsys = d.get('system')
+                        rdom = d.get('domain')
                         rmod = d.get('module')
-                        ret[rsys][rmod].append(dict(system=system, module=module, type=rtype))
+                        ret[rdom][rmod].append(dict(domain=domain, module=module, type=rtype))
         return ret
 
     @staticmethod
@@ -748,7 +748,7 @@ class ArchLandscape:
         return a
 
     @staticmethod
-    def format_system(s):
+    def format_domain(s):
         return s
 
     @staticmethod
@@ -772,34 +772,34 @@ class ArchLandscape:
             ret.append(self.format_actor(actor))
         return ret
 
-    def build_systems(self):
+    def build_domains(self):
         if not self.__ready:
             raise ArchException("architecture DSL not checked")
         ret = []
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            ret.append(self.format_system(system))
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            ret.append(self.format_domain(domain))
         return ret
 
     def build_modules(self):
         if not self.__ready:
             raise ArchException("architecture DSL not checked")
         ret = []
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            system_data = systems[system]
-            for module in system_data.get('modules').keys():
-                ret.append(self.format_module(system, module))
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            for module in domain_data.get('modules').keys():
+                ret.append(self.format_module(domain, module))
         return ret
 
     def build_interfaces(self):
         if not self.__ready:
             raise ArchException("architecture DSL not checked")
         ret = []
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             for module in modules.keys():
                 module_data = modules[module]
                 interfaces = module_data.get('interfaces')
@@ -819,14 +819,14 @@ class ArchLandscape:
             for d in deps:
                 ref = self.format_interface(d.get('type'), d.get('module'), d.get('interface'))
                 ret.append(self.format_reference(ref, self.format_actor(actor)))
-        systems = self.__db.get('systems')
-        for system in systems.keys():
-            system_data = systems[system]
-            modules = system_data.get('modules')
+        domains = self.__db.get('domains')
+        for domain in domains.keys():
+            domain_data = domains[domain]
+            modules = domain_data.get('modules')
             for module in modules.keys():
                 module_data = modules[module]
                 deps = module_data.get('deps')
                 for d in deps:
                     ref = self.format_interface(d.get('type'), d.get('module'), d.get('interface'))
-                    ret.append(self.format_reference(ref, self.format_module(system, module)))
+                    ret.append(self.format_reference(ref, self.format_module(domain, module)))
         return ret

@@ -84,9 +84,9 @@ function readInterfaces() {
     const dir = dirname(file);
     const landscape = parse(readFileSync(file, 'utf8'))?.landscape ?? {};
     const result = [];
-    for (const entry of landscape.systems ?? []) {
-      const system = readImport(dir, entry)?.system;
-      for (const include of system?.includes ?? []) {
+    for (const entry of landscape.domains ?? []) {
+      const domain = readImport(dir, entry)?.domain;
+      for (const include of domain?.includes ?? []) {
         const module = include.module;
         for (const provided of module?.provides ?? []) {
           const [type, name] = Object.entries(provided)[0] ?? [];

@@ -49,14 +49,14 @@ A client only gives the landscape entry file; no project folder is configured in
 ## Naming
 
 An interface is always written `kind:module/interface` (for example `api:trailers/install`), never with its
-system: a module may move to another system. Systems still appear in module names (`Assets.linker`).
+domain: a module may move to another domain. domains still appear in module names (`Assets.linker`).
 
 ## Tools
 
 | Tool | Purpose |
 |---|---|
 | `validate_landscape` | errors, counts and warnings |
-| `describe` | overview, or one actor, system or module |
+| `describe` | overview, or one actor, domain or module |
 | `list_interfaces` | provided interfaces and number of consumers |
 | `list_public_interfaces` | interfaces used by actors (as `dslpub.py`) |
 | `public_interfaces_by_actor` | the same, grouped by actor |
@@ -66,7 +66,7 @@ system: a module may move to another system. Systems still appear in module name
 | `create_landscape` | new empty landscape |
 | `apply_changes` | atomic batch of editions, with `dry_run` |
 
-`apply_changes` operations: `add_actor`, `remove_actor`, `add_system`, `remove_system`, `add_module`,
+`apply_changes` operations: `add_actor`, `remove_actor`, `add_domain`, `remove_domain`, `add_module`,
 `update_module`, `rename_module`, `remove_module`, `add_interface`, `rename_interface`,
 `remove_interface`, `add_use`, `remove_use`, `add_service`, `remove_service`, `add_flow`, `remove_flow`.
 
@@ -87,7 +87,7 @@ Editing guarantees:
 
 - nothing is written if an operation fails, the result is invalid, or a new warning appears;
 - YAML comments are preserved and untouched files are not rewritten;
-- files of removed actors, systems and modules are kept and reported in `unreferenced_files`.
+- files of removed actors, domains and modules are kept and reported in `unreferenced_files`.
 
 ## Warnings added by the server
 

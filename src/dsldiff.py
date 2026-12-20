@@ -29,11 +29,10 @@ base = archdsl.ArchLandscape(BASELINE)
 arch = archdsl.ArchLandscape(FILENAME)
 
 
-def print_list(alist, all=False):
+def print_list(alist):
     for elt in alist:
-        if elt[0] != '?':
-            if all or elt[0] in ['-', '+']:
-                print(elt)
+        if elt[0] != '?' and elt[0] in ['-', '+']:
+            print(elt)
 
 
 try:

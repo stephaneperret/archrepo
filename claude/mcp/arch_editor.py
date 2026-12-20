@@ -44,19 +44,19 @@ class RemoveActor(Op):
     name: Name
 
 
-class AddSystem(Op):
-    op: Literal["add_system"]
+class Adddomain(Op):
+    op: Literal["add_domain"]
     name: Name
 
 
-class RemoveSystem(Op):
-    op: Literal["remove_system"]
+class Removedomain(Op):
+    op: Literal["remove_domain"]
     name: Name
 
 
 class AddModule(Op):
     op: Literal["add_module"]
-    system: Name
+    domain: Name
     name: Name
     kind: ModuleKind
     team: Optional[str] = None
@@ -144,7 +144,7 @@ class RemoveFlow(Op):
 
 
 Operation = Annotated[
-    Union[AddActor, RemoveActor, AddSystem, RemoveSystem, AddModule, UpdateModule, RenameModule,
+    Union[AddActor, RemoveActor, Adddomain, Removedomain, AddModule, UpdateModule, RenameModule,
           RemoveModule, AddInterface, RenameInterface, RemoveInterface, AddUse, RemoveUse,
           AddService, RemoveService, AddFlow, RemoveFlow],
     Field(discriminator="op"),
@@ -208,7 +208,7 @@ class Workspace:
         return q.imported_file(self.entry, relative).resolve()
 
     def entries(self, section, key):
-        """Yield (index, data, file holding it) for every actor or system."""
+        """Yield (index, data, file holding it) for every actor or domain."""
         for index, entry in enumerate(self.entry_doc.get(section) or []):
             if "import" in entry:
                 file = self.file(entry["import"])
@@ -219,13 +219,13 @@ class Workspace:
     def actor(self, name):
         return next((x for x in self.entries("actors", "actor") if x[1]["name"] == name), None)
 
-    def system(self, name):
-        return next((x for x in self.entries("systems", "system") if x[1]["name"] == name), None)
+    def domain(self, name):
+        return next((x for x in self.entries("domains", "domain") if x[1]["name"] == name), None)
 
     def all_modules(self):
-        for _, system, file in self.entries("systems", "system"):
-            for index, entry in enumerate(system.get("includes") or []):
-                yield system, index, entry["module"], file
+        for _, domain, file in self.entries("domains", "domain"):
+            for index, entry in enumerate(domain.get("includes") or []):
+                yield domain, index, entry["module"], file
 
     def modules_named(self, name):
         return [x for x in self.all_modules() if name in (x[2]["name"], f"{x[0]['name']}.{x[2]['name']}")]
@@ -233,7 +233,7 @@ class Workspace:
     def module(self, name):
         found = self.modules_named(name)
         if len(found) != 1:
-            problem = "unknown" if not found else "ambiguous (use System.module)"
+            problem = "unknown" if not found else "ambiguous (use domain.module)"
             raise ArchError(f"{problem} module: {name}")
         return found[0]
 
@@ -261,7 +261,7 @@ class Workspace:
     # -- operations ---------------------------------------------------------
 
     def add_entity(self, section, key, default_dir, name, content):
-        if (self.actor if key == "actor" else self.system)(name):
+        if (self.actor if key == "actor" else self.domain)(name):
             raise ArchError(f"{key} already defined: {name}")
         directory = self.directory_for(section, default_dir)
         relative = name if directory == "." else f"{directory}/{name}"
@@ -284,26 +284,26 @@ class Workspace:
     def remove_actor(self, op):
         self.remove_entity("actors", self.actor(op.name), op.name)
 
-    def add_system(self, op):
-        self.add_entity("systems", "system", "systems", op.name,
+    def add_domain(self, op):
+        self.add_entity("domains", "domain", "domains", op.name,
                         _map(name=op.name, includes=CommentedSeq()))
 
-    def remove_system(self, op):
-        found = self.system(op.name)
+    def remove_domain(self, op):
+        found = self.domain(op.name)
         if found:
             for entry in found[1].get("includes") or []:
                 if entry["module"].get("architecture"):
                     self.orphans.append(str(self.file(entry["module"]["architecture"])))
-        self.remove_entity("systems", found, op.name)
+        self.remove_entity("domains", found, op.name)
 
     def check_new_module_name(self, name):
         if "." in name or self.modules_named(name):
             raise ArchError(f"module id must be unique in the landscape and contain no dot: {name}")
 
     def add_module(self, op):
-        found = self.system(op.system)
+        found = self.domain(op.domain)
         if not found:
-            raise ArchError(f"unknown system: {op.system}")
+            raise ArchError(f"unknown domain: {op.domain}")
         self.check_new_module_name(op.name)
         _list(found[1], "includes").append(_map(module=_map(
             name=op.name, kind=op.kind, team=op.team, description=op.description)))
@@ -325,10 +325,10 @@ class Workspace:
         self.rewrite_refs(lambda m, i: (op.new_name, i) if m == old else (m, i))
 
     def remove_module(self, op):
-        system, index, module, file = self.module(op.name)
+        domain, index, module, file = self.module(op.name)
         if module.get("architecture"):
             self.orphans.append(str(self.file(module["architecture"])))
-        del system["includes"][index]
+        del domain["includes"][index]
         self.dirty.add(file)
 
     def interfaces(self, module):
@@ -547,7 +547,7 @@ def create_landscape(landscape, title):
     if path.exists():
         raise ArchError(f"file already exists: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    doc = _map(landscape=_map(title=title, actors=CommentedSeq(), systems=CommentedSeq()))
+    doc = _map(landscape=_map(title=title, actors=CommentedSeq(), domains=CommentedSeq()))
     with open(path, "x", encoding="utf-8") as handle:
         _yaml().dump(doc, handle)
     return {"created": str(path)}

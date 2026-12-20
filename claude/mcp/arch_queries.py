@@ -52,9 +52,9 @@ def load(path):
 
 
 def modules(model):
-    for system, system_data in model["systems"].items():
-        for module, data in system_data["modules"].items():
-            yield system, module, data
+    for domain, domain_data in model["domains"].items():
+        for module, data in domain_data["modules"].items():
+            yield domain, module, data
 
 
 def lint(path, arch):
@@ -73,7 +73,7 @@ def lint(path, arch):
 
     for file in referenced_files(resolve(path)):
         doc = read_yaml(file) or {}
-        for entry in (doc.get("system") or {}).get("includes") or []:
+        for entry in (doc.get("domain") or {}).get("includes") or []:
             module = entry["module"]
             names = [n for item in module.get("provides") or [] for n in item.values()]
             for name in sorted({n for n in names if names.count(n) > 1}):
@@ -90,17 +90,17 @@ def referenced_files(landscape):
     """All files that make up a landscape, the entry point first."""
     files = [landscape]
     root = read_yaml(landscape)["landscape"]
-    systems = []
-    for key in ("actors", "systems"):
+    domains = []
+    for key in ("actors", "domains"):
         for entry in root.get(key) or []:
             if "import" in entry:
                 files.append(imported_file(landscape, entry["import"]))
-                if key == "systems":
-                    systems.append(read_yaml(files[-1])["system"])
-            elif "system" in entry:
-                systems.append(entry["system"])
-    for system in systems:
-        for entry in system.get("includes") or []:
+                if key == "domains":
+                    domains.append(read_yaml(files[-1])["domain"])
+            elif "domain" in entry:
+                domains.append(entry["domain"])
+    for domain in domains:
+        for entry in domain.get("includes") or []:
             architecture = entry["module"].get("architecture")
             if architecture:
                 files.append(imported_file(landscape, architecture))
@@ -118,7 +118,7 @@ def validate(path):
         "title": model["landscape"],
         "counts": {
             "actors": len(model["actors"]),
-            "systems": len(model["systems"]),
+            "domains": len(model["domains"]),
             "modules": len(list(modules(model))),
             "interfaces": len(arch.build_interfaces()),
             "references": len(arch.build_references()),
@@ -145,8 +145,8 @@ def list_interfaces(path, module=None, kind=None):
 def public_interfaces(path):
     """Interfaces used by at least one actor, as kind:module/interface (what dslpub.py lists).
 
-    An interface is always named kind:module/interface: the system is left out on purpose,
-    a module may move to another system.
+    An interface is always named kind:module/interface: the domain is left out on purpose,
+    a module may move to another domain.
     """
     return load(path).get_all_interfaces(public_only=True)
 
@@ -179,7 +179,7 @@ def dependencies(path, interface):
 def find_module(model, name):
     found = [(s, m, d) for s, m, d in modules(model) if name in (m, f"{s}.{m}")]
     if len(found) != 1:
-        problem = "unknown" if not found else "ambiguous (use System.module)"
+        problem = "unknown" if not found else "ambiguous (use domain.module)"
         raise ArchError(f"{problem} module: {name}")
     return found[0]
 
@@ -190,20 +190,20 @@ def describe(path, name=None):
         return {
             "title": model["landscape"],
             "actors": {n: a["kind"] for n, a in model["actors"].items()},
-            "systems": {s: {m: d["kind"] for m, d in data["modules"].items()}
-                        for s, data in model["systems"].items()},
+            "domains": {s: {m: d["kind"] for m, d in data["modules"].items()}
+                        for s, data in model["domains"].items()},
         }
     if name in model["actors"]:
         actor = model["actors"][name]
         return {"actor": name, "kind": actor["kind"], "uses": actor["deps"]}
-    if name in model["systems"]:
-        return {"system": name, "modules": {
+    if name in model["domains"]:
+        return {"domain": name, "modules": {
             m: {"kind": d["kind"], "provides": {i: x["type"] for i, x in d["interfaces"].items()},
                 "uses": d["deps"]}
-            for m, d in model["systems"][name]["modules"].items()}}
-    system, module, data = find_module(model, name)
+            for m, d in model["domains"][name]["modules"].items()}}
+    domain, module, data = find_module(model, name)
     return {
-        "module": f"{system}.{module}",
+        "module": f"{domain}.{module}",
         "kind": data["kind"],
         "team": data["team"],
         "description": data["description"],
@@ -217,7 +217,7 @@ def describe(path, name=None):
 def impact(path, module, direction="consumers"):
     """Transitive walk of the 'uses' graph, with the distance from the starting module."""
     model = load(path).get_model()
-    system, name, _ = find_module(model, module)
+    domain, name, _ = find_module(model, module)
     edges = [(a, d["module"], d) for a, actor in model["actors"].items() for d in actor["deps"]]
     edges = [(f"actor:{a}", target, d) for a, target, d in edges]
     edges += [(m, d["module"], d) for _, m, data in modules(model) for d in data["deps"]]
@@ -234,7 +234,7 @@ def impact(path, module, direction="consumers"):
             if other not in distance:
                 distance[other] = distance[current] + 1
                 queue.append(other)
-    return {"module": f"{system}.{name}", "direction": direction, "dependencies": found}
+    return {"module": f"{domain}.{name}", "direction": direction, "dependencies": found}
 
 
 def _facts(arch, internals):

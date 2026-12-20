@@ -1,18 +1,20 @@
 # ArchDSL language
 
-ArchDSL language purpose is to capture an architecture landscape composed of actors, systems, modules, services and the interfaces in place for interaction.
+ArchDSL language purpose is to capture an architecture landscape for a system composed of actors, domains, modules, services and the interfaces in place for interaction.
 It defines a functional description using YAML files **easy to create and maintain** with a focus on entities, interfaces, naming, and dependencies. 
 
 ## ArchDSL principles
 
-**Actors** interact with **systems** composed of **modules** and **interfaces**. 
+The landscape describes **a system** with external actors and internal domains.
 
-> Actor -> _interface_ -> System/Module
+**Actors** interact with system **modules** grouped in **domains**  using **interfaces**. 
+
+> Actor -> _interface_ -> Domain.Module
 >
-> System/Module -> _interface_ -> System/Module
+> Domain.Module -> _interface_ -> Domain.Module
 
 All entities and interfaces have a `name` identifier :
-- actor, system and module are global
+- actor, domain and module are global
 - interfaces are scoped to module
 
 ### Entities
@@ -21,13 +23,13 @@ Actors are of 2 `kind`:
 - PERSON : model a real user 
 - MACHINE : model a client as a computational agent
 
-System provides an abstraction for grouping modules.
+Domain provides an abstraction for grouping modules.
 
 Modules depict functional containers with a description owned by a team and offering interfaces for interaction. 
 
 Modules are of 4 `kind`: 
-- INGESTION : interfacing function from external systems such as IoT devices or workflows 
-- CORE : main domain function not directly serving actors but other modules
+- INGESTION : interfacing function from external domains such as IoT devices or workflows 
+- CORE : function not directly serving actors but other modules
 - APP :  function delivering value to actors  
 - DATA : specific function delivering data from a lake or warehouse
 
@@ -53,7 +55,7 @@ NB: a module may provide a UI that is composed of UIs from other modules such as
 
 Internal architecture of a module is optional and is described as a set of `services` interconnected by flows: 
 
-> System/Module = { Services/Flows } <-> interfaces
+> domain/Module = { Services/Flows } <-> interfaces
 
 - inbound from exposed module interfaces (ex: handle an API call)
 - local in between services
@@ -85,16 +87,16 @@ The AI skill included is able to produce 2 model of diagrams and a webapp for na
 
 This diagram offers a high level view of the architecture landscape as a starting point.
 
-Example: test architecture landscape with 4 systems and 2 actors.
+Example: test architecture landscape with 4 domains and 2 actors.
 ![](landscape.svg "Architecture Landscape")
 
 ### Module with internal architecture 
 
 This diagram offers a detail view of a module.
-- see external dependencies with other system/module
+- see external dependencies with other domain.module
 - identify flows and which services are involved with module interfaces (if provided)
 
-Example: test architecture module _linker_ in _Assets_ system with internal services & flows.
+Example: test architecture module _linker_ in _Assets_ domain with internal services & flows.
 ![](module-linker.svg "Module architecture")
 
 ## ArchDSL output data structure
@@ -104,9 +106,9 @@ Example: test architecture module _linker_ in _Assets_ system with internal serv
         actors=dict( name ->
             prefix : [ string ],
             kind : string,
-            deps=[ dict(system, module, interface) ]
+            deps=[ dict(domain, module, interface) ]
         ),
-        systems=dict( name ->
+        domains=dict( name ->
             prefix : [ string ],
             modules=dict( name->
                 kind : string,
@@ -114,15 +116,15 @@ Example: test architecture module _linker_ in _Assets_ system with internal serv
                 description : string|None,
                 interfaces=dict( name ->
                     type : string,
-                    index=[ dict(actor) | dict(system, module) ]
+                    index=[ dict(actor) | dict(domain, module) ]
                 ),
-                deps=[ dict(system, module, interface) ],
+                deps=[ dict(domain, module, interface) ],
                 services=dict( name ->
                     kind : string,
                     description : string|None
-                    inbound=[ dict(system, module, interface, type, description : string|None) ],
+                    inbound=[ dict(domain, module, interface, type, description : string|None) ],
                     local=[ dict(service, description : string|None) ],
-                    outbound=[ dict(system, module, interface, type, description : string|None) ]
+                    outbound=[ dict(domain, module, interface, type, description : string|None) ]
                 )
             )
         )
@@ -130,24 +132,24 @@ Example: test architecture module _linker_ in _Assets_ system with internal serv
 
 Entry point is the **landscape.yml** file. It is the only file needed, nothing is configured from the project layout. 
 
-Nevertheless, Actors and Systems can be imported from different files. **prefix** information provides relative path information on imported file. This might be useful for additional navigation/grouping/filtering tools capabilities.
+Nevertheless, Actors and Domains can be imported from different files. **prefix** information provides relative path information on imported file. This might be useful for additional navigation/grouping/filtering tools capabilities.
 
 ### File paths
 
-Every path written in import (actors and systems) or architecture (module internal description) is relative to the folder of the landscape.yml entry file, whatever file it is written in. The .yml extension is omitted.
+Every path written in import (actors and domains) or architecture (module internal description) is relative to the folder of the landscape.yml entry file, whatever file it is written in. The .yml extension is omitted.
 
-Example: with the entry file test/landscape.yml, the line `import: systems/Assets` designates `test/systems/Assets.yml`, not test/systems/modules/Linker.yml.
+Example: with the entry file test/landscape.yml, the line `import: domains/Assets` designates `test/domains/Assets.yml`, not test/domains/modules/Linker.yml.
 
     landscape:
     title: Test
     actors:
         - import: actors/Dispatcher
         - import: actors/Organization
-    systems:
-        - import: systems/Connectivity
-        - import: systems/Assets
-        - import: systems/LiveMap
-        - import: systems/Trips
+    domains:
+        - import: domains/Connectivity
+        - import: domains/Assets
+        - import: domains/LiveMap
+        - import: domains/Trips
 
 Note that it is possible to use only a landscape.yml for all the architecture description. 
 However, optional module internal architecture description needs to be in a dedicated .yml file.
@@ -155,7 +157,7 @@ However, optional module internal architecture description needs to be in a dedi
 ### Naming convention
 
 ArchDSL follows a set of strict rules on identifier choice to ease reading and quickly derive a structure of things :  
-- _System_ is PascalCase identifier using alpha and digits
+- _Domain_ is PascalCase identifier using alpha and digits
     > example: LiveMap
 - _Module_ is kebab-case identifier using alpha and digits
     > example: asset-linker

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 786" width="680" height="786" role="img" xmlns:c2pa="http://c2pa.org/manifest"><title>Module linker</title><desc>linker (CORE). Inputs: manage (ui, Dispatcher) and list (api, Organization) to WebApp; position (msg) from trailers and trucks to LinkerQueue. Outputs from LinkerHandler: places (api to geoloc), position (msg to tracker and tracer), event.enterPlace and event.leavePlace (msg to Organization). Storage is written by WebApp and LinkerHandler.</desc><style>
 svg{background:#fff;--s:#5F5E5A}
-text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+text{font-family:domain-ui,-apple-domain,'Segoe UI',Roboto,sans-serif}
 .th{font-size:14px;font-weight:500;fill:#2C2C2A}
 .ts{font-size:12px;fill:#5F5E5A}
 .box{fill:#fff;stroke:#888780;stroke-width:1}

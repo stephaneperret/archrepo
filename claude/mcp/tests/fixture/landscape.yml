@@ -1,12 +1,12 @@
 # DSL landscape
-# import single systems
+# import single domains
 landscape:
   title: Test
   actors:
     - import: actors/Dispatcher
     - import: actors/Organization
-  systems:
-    - import: systems/Connectivity
-    - import: systems/Assets
-    - import: systems/LiveMap
-    - import: systems/Trips
+  domains:
+    - import: domains/Connectivity
+    - import: domains/Assets
+    - import: domains/LiveMap
+    - import: domains/Trips

@@ -1,5 +1,5 @@
-# DSL landscape single systems
-system:
+# DSL landscape single domains
+domain:
   name: Connectivity
   includes:
     - module:

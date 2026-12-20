@@ -52,7 +52,7 @@ try:
                     if 'actor' in c.keys():
                         print(arch.format_reference(i,arch.format_actor(c.get('actor'))))
                     else:
-                        print(arch.format_reference(i,arch.format_module(c.get('system'),c.get('module'))))
+                        print(arch.format_reference(i,arch.format_module(c.get('domain'),c.get('module'))))
 
 except archdsl.ArchException:
     sys.exit(1)

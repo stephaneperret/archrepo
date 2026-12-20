@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 676" width="680" height="676" role="img" xmlns:c2pa="http://c2pa.org/manifest"><title>Module tracer</title><desc>tracer (APP, no internal description). Dispatcher uses activity (ui). The module consumes position (msg) emitted by linker, calls parkTrailer and pairTrailer (api) of trailers, and sends notifyPairing (msg) to Dispatcher.</desc><style>
 svg{background:#fff;--s:#5F5E5A}
-text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+text{font-family:domain-ui,-apple-domain,'Segoe UI',Roboto,sans-serif}
 .th{font-size:14px;font-weight:500;fill:#2C2C2A}
 .ts{font-size:12px;fill:#5F5E5A}
 .box{fill:#fff;stroke:#888780;stroke-width:1}

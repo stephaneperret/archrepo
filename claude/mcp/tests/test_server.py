@@ -82,13 +82,13 @@ def test_read_tools(root):
 def test_errors(root):
     assert "not found" in ko(root, "describe", landscape="missing.yml")
     assert "Available" in ko(root, "interface_dependencies", landscape=f"arch/{L}", interface="nope")
-    (root / "arch/systems/LiveMap.yml").write_text("system:\n  name: liveMap\n  includes: []\n")
+    (root / "arch/domains/LiveMap.yml").write_text("domain:\n  name: liveMap\n  includes: []\n")
     report = ok(root, "validate_landscape", landscape=f"arch/{L}")
     assert not report["valid"] and "PascalCase" in report["error"]
 
 
-def test_module_id_is_unique_across_systems(root):
-    path = root / "arch/systems/LiveMap.yml"
+def test_module_id_is_unique_across_domains(root):
+    path = root / "arch/domains/LiveMap.yml"
     # an extra module nobody depends on, named like Trips.tracer
     path.write_text(path.read_text().rstrip() + "\n    - module:\n        name: tracer\n        kind: APP\n")
     report = ok(root, "validate_landscape", landscape=f"arch/{L}")
@@ -109,8 +109,8 @@ def test_incremental_change_and_preservation(root):
                      "references": ["+ api:trucks/install -> Organization"]}
     after = snapshot(root / "arch")
     assert {str(p) for p in after if after[p] != before[p]} == {
-        "systems/Connectivity.yml", "actors/Organization.yml"}
-    assert b"# DSL landscape single systems" in (root / "arch/systems/Connectivity.yml").read_bytes()
+        "domains/Connectivity.yml", "actors/Organization.yml"}
+    assert b"# DSL landscape single domains" in (root / "arch/domains/Connectivity.yml").read_bytes()
 
 
 def test_paths_are_relative_to_the_entry_file(root):
@@ -134,8 +134,8 @@ def test_capture_from_scratch(root):
     path = "new/landscape.yml"
     ok(root, "create_landscape", landscape=path, title="Demo")
     ok(root, "apply_changes", landscape=path, operations=[
-        {"op": "add_system", "name": "Shop"},
-        {"op": "add_module", "system": "Shop", "name": "order-book", "kind": "CORE", "team": "blue"},
+        {"op": "add_domain", "name": "Shop"},
+        {"op": "add_module", "domain": "Shop", "name": "order-book", "kind": "CORE", "team": "blue"},
         {"op": "add_interface", "module": "order-book", "type": "api", "name": "create"},
         {"op": "add_actor", "name": "Partner", "kind": "MACHINE"},
         {"op": "add_use", "consumer": "Partner", "target": "order-book/create"},
@@ -165,7 +165,7 @@ def test_rename_updates_references(root):
     # same for an undeclared msg listed after an api flow
     [{"op": "add_flow", "module": "geoloc", "source": "trailers/position", "target": "WebApp"}],
     # the second operation fails: the first one must not be written
-    [{"op": "add_system", "name": "Billing"}, {"op": "remove_module", "name": "ghost"}],
+    [{"op": "add_domain", "name": "Billing"}, {"op": "remove_module", "name": "ghost"}],
     # path traversal in a name
     [{"op": "add_actor", "name": "../evil", "kind": "PERSON"}],
 ])
@@ -180,6 +180,6 @@ def test_removals(root):
                     {"op": "remove_use", "consumer": "tracer", "target": "trailers/park"},
                     {"op": "remove_module", "name": "tracer"},
                     {"op": "remove_use", "consumer": "Dispatcher", "target": "tracer/activity"},
-                    {"op": "remove_system", "name": "Trips"})
+                    {"op": "remove_domain", "name": "Trips"})
     assert result["model_changes"]["modules"] == ["- Trips.tracer (APP)"]
     assert "Storage" not in (root / "arch/modules/Geoloc.yml").read_text()

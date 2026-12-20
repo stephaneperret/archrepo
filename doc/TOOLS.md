@@ -11,7 +11,7 @@ Interfaces name follows a strict schema composed of entities identifiers:
 
 Module identifier is unique among all landscape modules but interface identifier is scoped to a module. Thus, several modules may expose the same interface. For example a **position** message may be emitted by any module such as trucks and trailers. 
 
-Modules can move to different systems to accommodate a reorganization. Thus, its interfaces name do not change.  
+Modules can move to different domains to accommodate a reorganization. Thus, its interfaces name do not change.  
 
 Examples:
 - msg:trucks/position
@@ -20,7 +20,7 @@ Examples:
 - ui:linker/manage
 - msg:linker/geolocEvent.enter
     
-For convenience modules are named with the system identifier it belongs to (ex: Assets.linker) while actors (ex: Dispatcher) are just named with their identifier. 
+For convenience modules are named with the domain identifier it belongs to (ex: Assets.linker) while actors (ex: Dispatcher) are just named with their identifier. 
 
 ## Validate architecture definition
 
@@ -93,7 +93,7 @@ Example:
 
 ## List interface dependencies
 
-The **dsldep.py** tool is used to list all actors and system/module which are using a specific interface.
+The **dsldep.py** tool is used to list all actors and domain/module which are using a specific interface.
 
 ### Usage
 

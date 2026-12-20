@@ -13,7 +13,7 @@ import arch_queries as q
 
 INSTRUCTIONS = """Tools to capture, explore and evolve a software architecture written in ArchDSL (YAML).
 
-Model: actors (PERSON, MACHINE) use interfaces; systems (PascalCase) group modules (kebab-case);
+Model: actors (PERSON, MACHINE) use interfaces; domains (PascalCase) group modules (kebab-case);
 a module provides interfaces (ui, api, msg; camelCase with dots) and uses interfaces of other modules,
 written module/interface. A module may describe internal services connected by flows.
 A landscape is designated by its entry file (usually landscape.yml); give its absolute path
@@ -39,7 +39,7 @@ def tool(annotations):
             except q.ArchError as exc:
                 raise ToolError(str(exc)) from None
             except OSError as exc:
-                raise ToolError(f"file system error: {exc}") from None
+                raise ToolError(f"file domain error: {exc}") from None
         server.tool(annotations=annotations)(wrapper)
         return wrapper
     return register
@@ -53,7 +53,7 @@ def validate_landscape(landscape: str) -> dict[str, Any]:
 
 @tool(READ)
 def describe(landscape: str, name: Optional[str] = None) -> dict[str, Any]:
-    """Describe the whole landscape, or one actor, system or module (by its name)."""
+    """Describe the whole landscape, or one actor, domain or module (by its name)."""
     return q.describe(landscape, name)
 
 
@@ -108,7 +108,7 @@ def apply_changes(landscape: str, operations: list[arch_editor.Operation], dry_r
 
     Only the final state has to be valid, so put dependent changes in the same call (for example
     remove_use with remove_interface). Returns the model changes and the YAML patch.
-    Use dry_run=true to preview without writing. Removed actors, systems and modules leave their
+    Use dry_run=true to preview without writing. Removed actors, domains and modules leave their
     YAML file on disk (listed in unreferenced_files)."""
     return arch_editor.apply_changes(landscape, operations, dry_run)
 
