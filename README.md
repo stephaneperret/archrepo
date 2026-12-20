@@ -2,7 +2,7 @@
 
 AI tools for managing SaaS **architecture-as-code** : MCP Server to bring new architecture capabilities and SKILLs for best practices. 
 
-Leverage **ArchDSL**, a simple language to capture architecture of a system used by actors (the subject in UML).
+Leverage **ArchDSL**, a simple language to capture architecture of a system used by actors (the 'subject' in UML).
 
 Provides: 
 - a skill to generate interactive architecture diagrams
