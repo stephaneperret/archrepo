@@ -1,0 +1,13 @@
+# DSL landscape single domains
+domain:
+  name: LiveMap
+  includes:
+    - module:
+        name: tracker
+        kind: APP
+        team: mercury
+        description: Manage a realtime location map of connected assets
+        provides:
+          - ui: track
+        uses:
+          - msg: linker/position

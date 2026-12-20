@@ -1,0 +1,22 @@
+# DSL landscape single domains
+domain:
+  name: Connectivity
+  includes:
+    - module:
+        name: trailers
+        kind: INGESTION
+        team: pluton
+        description: backend for connected trailers
+        provides:
+          - msg: position
+          - api: installTrailer
+          - api: parkTrailer
+          - api: pairTrailer
+    - module:
+        name: trucks
+        kind: INGESTION
+        team: pluton
+        description: backend for connected trucks
+        provides:
+          - msg: position
+          - api: installTruck
